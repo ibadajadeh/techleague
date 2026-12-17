@@ -2,25 +2,33 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #173B70;
+  --primary-blue: #0845F5;
+  --secondary-blue: #245CEB;
+  --dark-navy: #173B70;
+  --light-blue: #EEF4FF;
+  --soft-gray: #F5F7FB;
+  --body-text: #52627A;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary-blue);
+  --color-secondary: var(--secondary-blue);
+  --color-navy: var(--dark-navy);
+  --color-light-blue: var(--light-blue);
+  --color-soft-gray: var(--soft-gray);
+  --color-body: var(--body-text);
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
