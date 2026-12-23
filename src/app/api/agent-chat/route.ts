@@ -1,4 +1,7 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
+import { getSqlClient } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { getDefaultOrganizationId, logAuditEvent } from "@/lib/nexus-db";
 import {
   COST_BREAKDOWN,
   DEFAULT_SCENARIOS,
@@ -283,7 +286,65 @@ Jawab pertanyaan pengguna secara terstruktur menggunakan markdown rapi.`;
   }
 }
 
+export async function GET() {
+  await connection();
+  try {
+    const sql = getSqlClient();
+    if (!sql) return NextResponse.json({ messages: [] });
+    const user = await getCurrentUser();
+    const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
+    if (!orgId) return NextResponse.json({ messages: [] });
+
+    const rows = await sql.query(
+      `SELECT id, sender, message_text, traces, agent_ids, engine, created_at
+       FROM agent_chat_messages
+       WHERE organization_id = $1
+       ORDER BY created_at ASC
+       LIMIT 60`,
+      [orgId]
+    );
+
+    return NextResponse.json({
+      messages: rows.map((r) => ({
+        id: r.id as string,
+        sender: r.sender as "user" | "agent",
+        text: r.message_text as string,
+        traces: (r.traces as ToolTraceItem[]) ?? [],
+        agentIds: (r.agent_ids as string[]) ?? [],
+        engine: (r.engine as string) || undefined,
+        timestamp: new Date(r.created_at as string).toLocaleTimeString(
+          "id-ID",
+          { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }
+        ),
+      })),
+    });
+  } catch (err) {
+    console.error("GET /api/agent-chat error:", err);
+    return NextResponse.json({ messages: [] });
+  }
+}
+
+export async function DELETE() {
+  await connection();
+  try {
+    const sql = getSqlClient();
+    if (!sql) return NextResponse.json({ ok: true });
+    const user = await getCurrentUser();
+    const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
+    if (orgId) {
+      await sql.query(
+        `DELETE FROM agent_chat_messages WHERE organization_id = $1`,
+        [orgId]
+      );
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
+  await connection();
   try {
     const body = (await request.json()) as AgentChatRequest;
     const prompt = (body.prompt || "").trim();
@@ -312,12 +373,53 @@ export async function POST(request: Request) {
     const geminiAnswer = await tryGeminiSynthesis(prompt, traces, constraints);
     const answer =
       geminiAnswer ?? buildLocalAgentAnswer(prompt, traces, constraints);
+    const engine = geminiAnswer ? "gemini" : "deterministic-local";
+
+    // Simpan percakapan & audit log ke Neon PostgreSQL
+    try {
+      const sql = getSqlClient();
+      if (sql) {
+        const user = await getCurrentUser();
+        const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
+        if (orgId) {
+          await sql.query(
+            `INSERT INTO agent_chat_messages (organization_id, user_id, sender, message_text, traces, agent_ids, engine)
+             VALUES ($1, $2, 'user', $3, '[]'::jsonb, $4::jsonb, NULL)`,
+            [orgId, user?.id ?? null, prompt, JSON.stringify(agentIds)]
+          );
+          await sql.query(
+            `INSERT INTO agent_chat_messages (organization_id, user_id, sender, message_text, traces, agent_ids, engine)
+             VALUES ($1, $2, 'agent', $3, $4::jsonb, $5::jsonb, $6)`,
+            [
+              orgId,
+              user?.id ?? null,
+              answer,
+              JSON.stringify(traces),
+              JSON.stringify(agentIds),
+              engine,
+            ]
+          );
+          const snippet =
+            prompt.length > 60 ? `${prompt.slice(0, 60)}...` : prompt;
+          await logAuditEvent({
+            organizationId: orgId,
+            actorName: user?.fullName ?? "Pengguna Lokal",
+            actorRole: user?.roleName ?? "Manager",
+            category: "Manusia",
+            action: `Mengirim prompt ke ${agentIds.length} agent: "${snippet}"`,
+            targetObject: agentIds.join(", "),
+          });
+        }
+      }
+    } catch (dbErr) {
+      console.error("Failed persisting agent chat to Neon:", dbErr);
+    }
 
     return NextResponse.json({
       answer,
       traces,
       agentIds,
-      engine: geminiAnswer ? "gemini" : "deterministic-local",
+      engine,
     });
   } catch {
     return NextResponse.json(

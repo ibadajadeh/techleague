@@ -161,6 +161,12 @@ export default function HomePage() {
               {dbStatus.connected ? "Neon Terhubung" : "Prototipe Lokal"}
             </span>
             <Link
+              href="/login"
+              className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs sm:text-sm font-medium hover:bg-zinc-50 transition-colors"
+            >
+              Masuk
+            </Link>
+            <Link
               href="/dashboard"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 transition-colors"
             >

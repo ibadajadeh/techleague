@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bot,
@@ -133,6 +133,21 @@ export default function AgentsPage() {
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const msgCounterRef = useRef(0);
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/agent-chat", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { messages?: ChatMessage[] }) => {
+        if (active && Array.isArray(data.messages) && data.messages.length > 0) {
+          setMessages(data.messages);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const toggleAgent = (id: string) => {
     setSelectedAgentIds((prev) => {
       if (prev.includes(id)) {
@@ -253,7 +268,10 @@ export default function AgentsPage() {
           {messages.length > 0 && (
             <button
               type="button"
-              onClick={() => setMessages([])}
+              onClick={() => {
+                setMessages([]);
+                void fetch("/api/agent-chat", { method: "DELETE" });
+              }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50"
             >
               <RotateCcw className="w-3.5 h-3.5" />

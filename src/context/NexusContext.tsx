@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
   AuditEntry,
   DataPreviewRow,
@@ -22,6 +22,18 @@ export type ApprovalStatus =
   | "revision_requested"
   | "rejected";
 
+export interface AuthUser {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  fullName: string;
+  email: string;
+  accountType: "admin" | "user";
+  roleCode: string;
+  roleName: UserRole;
+  isActive: boolean;
+}
+
 interface DbStatus {
   connected: boolean;
   mode: "neon" | "demo";
@@ -29,6 +41,13 @@ interface DbStatus {
 }
 
 interface NexusContextType {
+  // Auth
+  user: AuthUser | null;
+  authLoading: boolean;
+  refreshAuth: () => Promise<void>;
+  refreshState: () => Promise<void>;
+  logout: () => Promise<void>;
+
   role: UserRole;
   setRole: (role: UserRole) => void;
   permissions: (typeof ROLE_PERMISSIONS)[UserRole];
@@ -85,11 +104,13 @@ function formatNowWib(): string {
 }
 
 export function NexusProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRole] = useState<UserRole>("CEO / Executive");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [role, setRoleState] = useState<UserRole>("CEO / Executive");
   const [dbStatus, setDbStatus] = useState<DbStatus>({
     connected: false,
     mode: "demo",
-    message: "Mode Demo Lokal (Siap disambungkan ke Neon)",
+    message: "Menghubungkan ke database...",
   });
 
   const [strategicPrompt, setStrategicPrompt] = useState(DEFAULT_STRATEGIC_PROMPT);
@@ -107,7 +128,7 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
   });
   const [isRunningAgents, setIsRunningAgents] = useState(false);
 
-  const [selectedScenarioId, setSelectedScenarioId] = useState<"A" | "B" | "C">("C");
+  const [selectedScenarioId, setSelectedScenarioIdState] = useState<"A" | "B" | "C">("C");
   const [businessRows, setBusinessRows] = useState<DataPreviewRow[]>(
     SAMPLE_BUSINESS_DATA
   );
@@ -119,26 +140,158 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
   );
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>(INITIAL_AUDIT_LOGS);
 
+  const refreshAuth = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { user: AuthUser | null };
+        setUser(data.user);
+        if (data.user?.roleName && ROLE_PERMISSIONS[data.user.roleName]) {
+          setRoleState(data.user.roleName);
+        }
+      }
+    } catch {
+      // Abaikan jika offline
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  const refreshState = useCallback(async () => {
+    try {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        connected: boolean;
+        strategicPrompt?: string;
+        selectedScenarioId?: "A" | "B" | "C";
+        approvalStatus?: ApprovalStatus;
+        reviewerNotes?: string;
+        businessRows?: DataPreviewRow[];
+        executionTasks?: ExecutionTask[];
+        auditLogs?: AuditEntry[];
+      };
+
+      if (!data.connected) return;
+
+      if (data.strategicPrompt) setStrategicPrompt(data.strategicPrompt);
+      if (data.selectedScenarioId) setSelectedScenarioIdState(data.selectedScenarioId);
+      if (data.approvalStatus) {
+        setApprovalStatus(data.approvalStatus);
+        setAgentStatuses((prev) => ({
+          ...prev,
+          executor:
+            data.approvalStatus === "approved" ? "done" : "waiting_approval",
+        }));
+      }
+      if (typeof data.reviewerNotes === "string") {
+        setReviewerNotes(data.reviewerNotes);
+      }
+      if (Array.isArray(data.businessRows) && data.businessRows.length > 0) {
+        setBusinessRows(data.businessRows);
+      }
+      if (Array.isArray(data.executionTasks) && data.executionTasks.length > 0) {
+        setExecutionTasks(data.executionTasks);
+      }
+      if (Array.isArray(data.auditLogs) && data.auditLogs.length > 0) {
+        setAuditLogs(data.auditLogs);
+      }
+    } catch {
+      // Fallback ke data lokal
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
-    fetch("/api/health")
+    fetch("/api/health", { cache: "no-store" })
       .then((res) => res.json())
       .then((data: DbStatus) => {
         if (active && data?.mode) {
           setDbStatus(data);
         }
       })
-      .catch(() => {
-        // Abaikan jika offline saat dev
+      .catch(() => {});
+
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { user: null }))
+      .then((data: { user: AuthUser | null }) => {
+        if (!active) return;
+        setUser(data.user);
+        if (data.user?.roleName && ROLE_PERMISSIONS[data.user.roleName]) {
+          setRoleState(data.user.roleName);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setAuthLoading(false);
       });
+
+    fetch("/api/state", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            connected: boolean;
+            strategicPrompt?: string;
+            selectedScenarioId?: "A" | "B" | "C";
+            approvalStatus?: ApprovalStatus;
+            reviewerNotes?: string;
+            businessRows?: DataPreviewRow[];
+            executionTasks?: ExecutionTask[];
+            auditLogs?: AuditEntry[];
+          } | null
+        ) => {
+          if (!active || !data?.connected) return;
+          if (data.strategicPrompt) setStrategicPrompt(data.strategicPrompt);
+          if (data.selectedScenarioId)
+            setSelectedScenarioIdState(data.selectedScenarioId);
+          if (data.approvalStatus) {
+            setApprovalStatus(data.approvalStatus);
+            setAgentStatuses((prev) => ({
+              ...prev,
+              executor:
+                data.approvalStatus === "approved"
+                  ? "done"
+                  : "waiting_approval",
+            }));
+          }
+          if (typeof data.reviewerNotes === "string") {
+            setReviewerNotes(data.reviewerNotes);
+          }
+          if (Array.isArray(data.businessRows) && data.businessRows.length > 0) {
+            setBusinessRows(data.businessRows);
+          }
+          if (
+            Array.isArray(data.executionTasks) &&
+            data.executionTasks.length > 0
+          ) {
+            setExecutionTasks(data.executionTasks);
+          }
+          if (Array.isArray(data.auditLogs) && data.auditLogs.length > 0) {
+            setAuditLogs(data.auditLogs);
+          }
+        }
+      )
+      .catch(() => {});
+
     return () => {
       active = false;
     };
   }, []);
 
+  const setRole = (nextRole: UserRole) => {
+    setRoleState(nextRole);
+  };
+
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    await refreshState();
+  };
+
   const permissions = ROLE_PERMISSIONS[role];
 
-  const appendAudit = (
+  const appendAuditLocal = (
     actor: string,
     actorRole: string,
     action: string,
@@ -159,30 +312,36 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
     ]);
   };
 
+  const setSelectedScenarioId = (id: "A" | "B" | "C") => {
+    setSelectedScenarioIdState(id);
+    void fetch("/api/scenario", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenarioId: id }),
+    });
+  };
+
   const runAgentsSimulation = () => {
     if (isRunningAgents || !permissions.canRunAgents) return;
     setIsRunningAgents(true);
 
-    // Reset semua agent ke idle
     const resetMap: Record<string, "idle" | "running" | "done" | "waiting_approval"> = {};
     MULTI_AGENTS.forEach((a) => {
       resetMap[a.id] = "idle";
     });
     setAgentStatuses(resetMap);
 
-    appendAudit(
-      `Pengguna (${permissions.shortLabel})`,
+    appendAuditLocal(
+      user?.fullName ?? `Pengguna (${permissions.shortLabel})`,
       role,
       "Menjalankan ulang analisis Multi-Agent untuk instruksi strategis",
       "REQ-2026-001"
     );
 
-    // Tahap 1: Orchestrator berjalan
     setTimeout(() => {
       setAgentStatuses((prev) => ({ ...prev, orchestrator: "running" }));
     }, 150);
 
-    // Tahap 2: Orchestrator selesai, 5 agent spesialis berjalan paralel
     setTimeout(() => {
       setAgentStatuses((prev) => ({
         ...prev,
@@ -195,7 +354,6 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       }));
     }, 900);
 
-    // Tahap 3: Agent spesialis selesai bertahap
     setTimeout(() => {
       setAgentStatuses((prev) => ({
         ...prev,
@@ -214,7 +372,6 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       }));
     }, 2300);
 
-    // Tahap 4: Forecast selesai, Action Executor menunggu persetujuan manusia
     setTimeout(() => {
       setAgentStatuses((prev) => ({
         ...prev,
@@ -228,12 +385,17 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
   const addCsvRows = (rows: DataPreviewRow[], fileName: string) => {
     if (!permissions.canUploadData) return;
     setBusinessRows((prev) => [...rows, ...prev]);
-    appendAudit(
-      `Pengguna (${permissions.shortLabel})`,
+    appendAuditLocal(
+      user?.fullName ?? `Pengguna (${permissions.shortLabel})`,
       role,
       `Mengunggah dan memvalidasi ${rows.length} baris data bisnis`,
       fileName
     );
+    void fetch("/api/data-rows", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rows, fileName }),
+    }).then(() => refreshState());
   };
 
   const submitApprovalDecision = (
@@ -253,27 +415,17 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
         }))
       );
       setAgentStatuses((prev) => ({ ...prev, executor: "done" }));
-      appendAudit(
-        `Pengguna (${permissions.shortLabel})`,
-        role,
-        `Menyetujui rekomendasi ${selectedScenarioId} & mengaktifkan tugas tindak lanjut`,
-        `Skenario ${selectedScenarioId}`
-      );
-    } else if (decision === "revision_requested") {
-      appendAudit(
-        `Pengguna (${permissions.shortLabel})`,
-        role,
-        `Meminta analisis ulang untuk rekomendasi ${selectedScenarioId}`,
-        `Skenario ${selectedScenarioId}`
-      );
-    } else {
-      appendAudit(
-        `Pengguna (${permissions.shortLabel})`,
-        role,
-        `Menolak rekomendasi ${selectedScenarioId}`,
-        `Skenario ${selectedScenarioId}`
-      );
     }
+
+    void fetch("/api/approvals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        decision,
+        notes,
+        scenarioId: selectedScenarioId,
+      }),
+    }).then(() => refreshState());
   };
 
   const resetApproval = () => {
@@ -281,14 +433,23 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
     setReviewerNotes("");
     setExecutionTasks(INITIAL_EXECUTION_TASKS);
     setAgentStatuses((prev) => ({ ...prev, executor: "waiting_approval" }));
+    void fetch("/api/approvals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        decision: "pending",
+        notes: "",
+        scenarioId: selectedScenarioId,
+      }),
+    }).then(() => refreshState());
   };
 
   const updateTaskProgress = (taskId: string, progress: number) => {
     if (permissions.readOnly) return;
+    const clamped = Math.max(0, Math.min(100, progress));
     setExecutionTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-        const clamped = Math.max(0, Math.min(100, progress));
         return {
           ...task,
           progress: clamped,
@@ -296,23 +457,34 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
+    void fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ progress: clamped }),
+    });
   };
 
   const recordAgentChatRun = (agentIds: string[], promptText: string) => {
     const snippet =
       promptText.length > 60 ? `${promptText.slice(0, 60)}...` : promptText;
-    appendAudit(
-      `Pengguna (${permissions.shortLabel})`,
+    appendAuditLocal(
+      user?.fullName ?? `Pengguna (${permissions.shortLabel})`,
       role,
       `Mengirim prompt ke ${agentIds.length} agent: "${snippet}"`,
       agentIds.join(", "),
       "Manusia"
     );
+    void refreshState();
   };
 
   return (
     <NexusContext.Provider
       value={{
+        user,
+        authLoading,
+        refreshAuth,
+        refreshState,
+        logout,
         role,
         setRole,
         permissions,

@@ -1,5 +1,5 @@
 -- NEXUS Strategic Decision Intelligence Platform
--- PostgreSQL / Neon Schema (Rancangan Tabel Bagian 9 & 10)
+-- PostgreSQL / Neon Schema (Rancangan Tabel Bagian 9 & 10 + Auth & Persistensi)
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -31,6 +31,17 @@ CREATE TABLE IF NOT EXISTS users (
   role_id UUID NOT NULL REFERENCES roles(id),
   full_name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL DEFAULT '',
+  account_type TEXT NOT NULL DEFAULT 'user' CHECK (account_type IN ('admin', 'user')),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT UNIQUE NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -75,6 +86,19 @@ CREATE TABLE IF NOT EXISTS operational_records (
   capacity_utilization_percent NUMERIC(5, 2)
 );
 
+CREATE TABLE IF NOT EXISTS business_data_rows (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  periode TEXT NOT NULL,
+  departemen TEXT NOT NULL,
+  pendapatan TEXT NOT NULL,
+  biaya TEXT NOT NULL,
+  utilisasi TEXT NOT NULL,
+  status_validasi TEXT NOT NULL DEFAULT 'Valid' CHECK (status_validasi IN ('Valid', 'Perlu Cek')),
+  source_file TEXT DEFAULT 'manual',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS strategic_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -115,6 +139,18 @@ CREATE TABLE IF NOT EXISTS tool_executions (
   output_payload JSONB,
   status TEXT NOT NULL DEFAULT 'success',
   executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS agent_chat_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  sender TEXT NOT NULL CHECK (sender IN ('user', 'agent')),
+  message_text TEXT NOT NULL,
+  traces JSONB NOT NULL DEFAULT '[]'::jsonb,
+  agent_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+  engine TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS predictions (
@@ -180,11 +216,14 @@ CREATE TABLE IF NOT EXISTS execution_tasks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   approval_request_id UUID NOT NULL REFERENCES approval_requests(id) ON DELETE CASCADE,
   department_id UUID REFERENCES departments(id),
+  task_code TEXT,
+  department_name TEXT,
   title TEXT NOT NULL,
   assignee_name TEXT NOT NULL,
+  due_date_label TEXT,
   due_date DATE,
   progress_percent INTEGER NOT NULL DEFAULT 0 CHECK (progress_percent BETWEEN 0 AND 100),
-  status TEXT NOT NULL DEFAULT 'todo'
+  status TEXT NOT NULL DEFAULT 'Menunggu Persetujuan'
 );
 
 CREATE TABLE IF NOT EXISTS audit_logs (
@@ -192,6 +231,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   actor_name TEXT NOT NULL,
   actor_role TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Manusia',
   action TEXT NOT NULL,
   target_object TEXT NOT NULL,
   details JSONB DEFAULT '{}'::jsonb,
