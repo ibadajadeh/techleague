@@ -56,7 +56,7 @@ function FormattedAgentText({ content }: { content: string }) {
     return parts.map((part, i) => {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
-          <strong key={i} className="font-semibold text-zinc-900">
+          <strong key={i} className="font-bold text-[#09090b]">
             {part.slice(2, -2)}
           </strong>
         );
@@ -66,7 +66,7 @@ function FormattedAgentText({ content }: { content: string }) {
   };
 
   return (
-    <div className="space-y-2 text-sm text-zinc-700 leading-relaxed">
+    <div className="space-y-2 text-sm font-medium text-[#09090b]/90 leading-relaxed">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) return <div key={idx} className="h-1" />;
@@ -75,7 +75,7 @@ function FormattedAgentText({ content }: { content: string }) {
           return (
             <h4
               key={idx}
-              className="text-sm font-semibold text-zinc-900 pt-2 first:pt-0"
+              className="text-sm font-bold uppercase text-[#09090b] pt-2 first:pt-0"
             >
               {trimmed.replace("### ", "")}
             </h4>
@@ -85,7 +85,7 @@ function FormattedAgentText({ content }: { content: string }) {
         if (trimmed.startsWith("- ")) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="text-zinc-400 mt-1">•</span>
+              <span className="nb-mono font-bold text-[#2563eb] mt-0.5">■</span>
               <span>{renderInlineBold(trimmed.slice(2))}</span>
             </div>
           );
@@ -95,7 +95,7 @@ function FormattedAgentText({ content }: { content: string }) {
           return (
             <div
               key={idx}
-              className="border-l-2 border-zinc-300 pl-3 py-1 text-xs text-zinc-600 bg-zinc-50 rounded-r"
+              className="border-l-[3px] border-[#09090b] pl-3 py-1.5 text-xs font-semibold text-[#09090b] bg-[#ffe500]/60"
             >
               {renderInlineBold(trimmed.slice(2))}
             </div>
@@ -253,23 +253,26 @@ export default function AgentsPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-5">
-      {/* Clean Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Neo-Brutalist Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900">
+          <span className="nb-badge bg-[#00e59b] text-[#09090b] px-2.5 py-0.5 text-[11px]">
+            8 AI Agent &amp; Orkestrasi
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#09090b] mt-2 tracking-tight">
             NEXUS AI Agent
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
+          <p className="text-xs sm:text-sm font-medium text-[#09090b]/80 mt-0.5">
             Tanya kondisi bisnis, jalankan simulasi, atau pilih agent secara
             manual.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowGuide((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+            className="nb-btn bg-[#ffe500] text-[#09090b] px-3.5 py-2 text-xs"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>{showGuide ? "Tutup Daftar Agent" : "Lihat 8 Agent"}</span>
@@ -282,7 +285,7 @@ export default function AgentsPage() {
                 setMessages([]);
                 void fetch("/api/agent-chat", { method: "DELETE" });
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="nb-btn bg-white text-[#09090b] px-3.5 py-2 text-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Chat Baru</span>
@@ -291,15 +294,15 @@ export default function AgentsPage() {
         </div>
       </div>
 
-      {/* Collapsible Clean Agent Directory */}
+      {/* Collapsible Agent Directory */}
       {showGuide && (
-        <div className="bg-white border border-zinc-200 rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div className="nb-box-lg bg-white p-5 space-y-4">
+          <div className="flex items-center justify-between border-b-[3px] border-[#09090b] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-[#09090b]">
                 Daftar 8 Agent Spesialis NEXUS
               </h2>
-              <p className="text-xs text-zinc-500 mt-0.5">
+              <p className="text-xs font-medium text-[#09090b]/75 mt-0.5">
                 Klik &ldquo;Pakai Contoh&rdquo; untuk langsung mengisi prompt ke
                 kotak chat.
               </p>
@@ -308,7 +311,7 @@ export default function AgentsPage() {
               type="button"
               aria-label="Tutup daftar agent"
               onClick={() => setShowGuide(false)}
-              className="p-1 rounded text-zinc-400 hover:text-zinc-700"
+              className="p-1.5 border-2 border-[#09090b] bg-[#f4f0e4] text-[#09090b] hover:bg-[#ffe500]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -318,23 +321,23 @@ export default function AgentsPage() {
             {MULTI_AGENTS.map((agent) => (
               <div
                 key={agent.id}
-                className="rounded-lg border border-zinc-200 p-3.5 bg-zinc-50/50 flex flex-col justify-between gap-2"
+                className="nb-box-sm p-3.5 bg-[#fffdf5] flex flex-col justify-between gap-2.5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-900">
+                    <span className="text-xs font-bold text-[#09090b]">
                       {agent.name}
                     </span>
-                    <span className="text-[11px] text-zinc-500">
+                    <span className="nb-badge bg-[#c4b5fd] text-[#09090b] px-1.5 py-0.5 text-[10px]">
                       {agent.role}
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                  <p className="text-xs font-medium text-[#09090b]/80 mt-1.5 leading-relaxed">
                     {agent.bestFor}
                   </p>
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <span className="font-mono text-[10px] text-zinc-400 truncate max-w-[180px]">
+                <div className="flex items-center justify-between pt-2 border-t border-[#09090b]/25">
+                  <span className="nb-mono text-[10px] font-bold text-[#09090b]/65 truncate max-w-[180px]">
                     {agent.toolUsed}
                   </span>
                   <button
@@ -344,7 +347,7 @@ export default function AgentsPage() {
                       setPromptInput(agent.samplePrompt);
                       setShowGuide(false);
                     }}
-                    className="text-xs font-medium text-blue-700 hover:underline shrink-0"
+                    className="nb-mono text-xs font-bold text-[#2563eb] hover:bg-[#ffe500] hover:text-[#09090b] px-2 py-0.5 border border-transparent hover:border-[#09090b] shrink-0"
                   >
                     Pakai Contoh
                   </button>
@@ -356,47 +359,49 @@ export default function AgentsPage() {
       )}
 
       {/* Main Single-Column Chat Container */}
-      <div className="bg-white border border-zinc-200 rounded-xl flex flex-col min-h-[560px] max-h-[76vh]">
-        {/* Subtle Status Strip */}
-        <div className="px-5 py-3 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+      <div className="nb-box-lg bg-white flex flex-col min-h-[560px] max-h-[76vh]">
+        {/* Brutalist Status Strip */}
+        <div className="px-5 py-3 bg-[#09090b] text-white border-b-[3px] border-[#09090b] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-zinc-700" />
-            <span className="font-medium text-zinc-800">
+            <Bot className="w-4 h-4 text-[#ffe500]" />
+            <span className="nb-mono font-bold uppercase text-[#ffe500]">
               {mode === "auto"
                 ? "Otomatis Multi-Agent"
                 : `Mode Manual (${selectedAgentIds.length} agent dipilih)`}
             </span>
           </div>
-          <span>Terhubung: Neon DB &amp; Live News</span>
+          <span className="nb-mono text-[11px] font-bold text-[#00e59b]">
+            TERHUBUNG: NEON DB &amp; LIVE NEWS
+          </span>
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 bg-[#fffdf5]">
           {messages.length === 0 ? (
             <div className="max-w-2xl mx-auto py-8 space-y-6">
-              <div className="text-center space-y-1.5">
-                <h2 className="text-lg font-semibold text-zinc-900">
+              <div className="text-center space-y-2">
+                <h2 className="text-xl font-bold text-[#09090b]">
                   Ada yang bisa dibantu analisis hari ini?
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-500">
+                <p className="text-xs sm:text-sm font-medium text-[#09090b]/75">
                   Ketik pertanyaan bebas di bawah atau pilih salah satu topik
                   cepat ini.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {STARTER_PROMPTS.map((item) => (
                   <button
                     key={item.title}
                     type="button"
                     disabled={!permissions.canRunAgents}
                     onClick={() => void sendPrompt(item.prompt)}
-                    className="text-left p-4 rounded-xl border border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50/70 transition-colors disabled:opacity-50"
+                    className="nb-card-interactive text-left p-4 bg-white hover:bg-[#ffe500] disabled:opacity-50"
                   >
-                    <div className="text-xs font-semibold text-zinc-900">
+                    <div className="text-xs font-bold uppercase text-[#09090b]">
                       {item.title}
                     </div>
-                    <div className="text-xs text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
+                    <div className="text-xs font-medium text-[#09090b]/80 mt-1.5 line-clamp-2 leading-relaxed">
                       {item.prompt}
                     </div>
                   </button>
@@ -408,9 +413,9 @@ export default function AgentsPage() {
               if (msg.sender === "user") {
                 return (
                   <div key={msg.id} className="flex justify-end">
-                    <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-zinc-900 text-white px-4 py-2.5 text-sm leading-relaxed">
+                    <div className="max-w-[80%] nb-box-sm bg-[#2563eb] text-white px-4 py-3 text-sm font-medium leading-relaxed">
                       <div>{msg.text}</div>
-                      <div className="text-[10px] text-zinc-400 mt-1 text-right">
+                      <div className="nb-mono text-[10px] font-bold text-[#ffe500] mt-1.5 text-right">
                         {msg.timestamp}
                       </div>
                     </div>
@@ -422,46 +427,46 @@ export default function AgentsPage() {
 
               return (
                 <div key={msg.id} className="space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs text-zinc-500">
-                    <span className="font-semibold text-zinc-900">NEXUS</span>
-                    <span>•</span>
-                    <span>{msg.timestamp}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="nb-badge bg-[#ffe500] text-[#09090b] px-2 py-0.5 text-[10px]">
+                      NEXUS
+                    </span>
+                    <span className="nb-mono text-[11px] font-bold text-[#09090b]/70">
+                      {msg.timestamp}
+                    </span>
                     {msg.traces && msg.traces.length > 0 && (
-                      <>
-                        <span>•</span>
-                        <button
-                          type="button"
-                          onClick={() => toggleTrace(msg.id)}
-                          className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 font-medium"
-                        >
-                          <Wrench className="w-3 h-3" />
-                          <span>
-                            {msg.traces.length} proses agent
-                          </span>
-                          {tracesOpen ? (
-                            <ChevronUp className="w-3 h-3" />
-                          ) : (
-                            <ChevronDown className="w-3 h-3" />
-                          )}
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        onClick={() => toggleTrace(msg.id)}
+                        className="nb-badge bg-white text-[#09090b] px-2 py-0.5 text-[10px] hover:bg-[#c4b5fd]"
+                      >
+                        <Wrench className="w-3 h-3" />
+                        <span>{msg.traces.length} proses agent</span>
+                        {tracesOpen ? (
+                          <ChevronUp className="w-3 h-3" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3" />
+                        )}
+                      </button>
                     )}
                   </div>
 
                   {tracesOpen && msg.traces && msg.traces.length > 0 && (
-                    <div className="rounded-lg border border-zinc-200 bg-zinc-50 divide-y divide-zinc-200 overflow-hidden">
+                    <div className="nb-box-sm bg-[#f4f0e4] divide-y-[2px] divide-[#09090b] overflow-hidden">
                       {msg.traces.map((tr) => (
                         <div key={tr.agentId} className="p-3 text-xs space-y-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-zinc-900">
+                            <span className="font-bold text-[#09090b]">
                               {tr.agentName}
                             </span>
-                            <span className="font-mono text-[11px] text-zinc-500">
+                            <span className="nb-mono text-[11px] font-bold text-[#2563eb]">
                               {tr.toolName} • {tr.durationMs} ms
                             </span>
                           </div>
-                          <div className="text-zinc-600">{tr.output}</div>
-                          <div className="text-[11px] text-zinc-400">
+                          <div className="font-medium text-[#09090b]/85">
+                            {tr.output}
+                          </div>
+                          <div className="nb-mono text-[10px] font-bold text-[#09090b]/60">
                             Sumber: {tr.dataSource}
                           </div>
                         </div>
@@ -469,20 +474,20 @@ export default function AgentsPage() {
                     </div>
                   )}
 
-                  <div className="rounded-2xl rounded-tl-sm border border-zinc-200 bg-zinc-50/40 px-4 py-3.5">
+                  <div className="nb-box-sm bg-white px-4 py-4">
                     <FormattedAgentText content={msg.text} />
 
                     {msg.engine !== "nexus-python-conversational" && (
-                      <div className="pt-3 mt-3 border-t border-zinc-200/70 flex flex-wrap items-center gap-4 text-xs">
+                      <div className="pt-3 mt-3 border-t-2 border-[#09090b] flex flex-wrap items-center gap-3 text-xs">
                         <Link
                           href="/simulations"
-                          className="font-medium text-blue-700 hover:underline"
+                          className="nb-mono font-bold text-[#2563eb] hover:bg-[#ffe500] hover:text-[#09090b] px-2 py-0.5 border border-transparent hover:border-[#09090b]"
                         >
                           Buka Lab Simulasi →
                         </Link>
                         <Link
                           href="/approvals"
-                          className="font-medium text-zinc-700 hover:underline"
+                          className="nb-mono font-bold text-[#09090b] hover:bg-[#00e59b] px-2 py-0.5 border border-transparent hover:border-[#09090b]"
                         >
                           Ajukan ke Persetujuan →
                         </Link>
@@ -495,8 +500,8 @@ export default function AgentsPage() {
           )}
 
           {isSending && (
-            <div className="text-xs text-zinc-500 flex items-center gap-2 py-2">
-              <span className="w-2 h-2 rounded-full bg-zinc-900 animate-pulse" />
+            <div className="nb-badge bg-[#ffe500] text-[#09090b] px-3 py-1.5 text-xs">
+              <span className="w-2.5 h-2.5 bg-[#09090b] nb-blink" />
               <span>Sedang memproses dengan NEXUS Multi-Agent...</span>
             </div>
           )}
@@ -504,17 +509,17 @@ export default function AgentsPage() {
           <div ref={chatEndRef} />
         </div>
 
-        {/* Clean Composer */}
-        <div className="p-4 border-t border-zinc-200 bg-zinc-50/50 rounded-b-xl space-y-3">
+        {/* Brutalist Composer */}
+        <div className="p-4 border-t-[3px] border-[#09090b] bg-[#f4f0e4] space-y-3">
           {!permissions.canRunAgents && (
-            <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <div className="text-xs font-bold text-[#09090b] bg-[#ff6b9d] border-2 border-[#09090b] px-3 py-2">
               Peran Anda ({permissions.role}) tidak memiliki izin menjalankan
               agent.
             </div>
           )}
 
           {mode === "custom" && (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               {MULTI_AGENTS.map((agent) => {
                 const checked = selectedAgentIds.includes(agent.id);
                 return (
@@ -522,10 +527,8 @@ export default function AgentsPage() {
                     key={agent.id}
                     type="button"
                     onClick={() => toggleAgent(agent.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
-                      checked
-                        ? "bg-zinc-900 text-white border-zinc-900"
-                        : "bg-white text-zinc-600 border-zinc-300 hover:border-zinc-400"
+                    className={`nb-tab px-2.5 py-1 text-xs font-bold ${
+                      checked ? "nb-tab-active" : "nb-tab-inactive"
                     }`}
                   >
                     {agent.name.replace(" Agent", "")}
@@ -535,7 +538,7 @@ export default function AgentsPage() {
             </div>
           )}
 
-          <div className="flex gap-2 items-end">
+          <div className="flex gap-2.5 items-end">
             <textarea
               rows={2}
               value={promptInput}
@@ -543,7 +546,7 @@ export default function AgentsPage() {
               onKeyDown={handleKeyDown}
               disabled={!permissions.canRunAgents || isSending}
               placeholder="Tulis pertanyaan atau instruksi Anda di sini..."
-              className="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-zinc-900 resize-none disabled:bg-zinc-100"
+              className="nb-input flex-1 px-4 py-2.5 text-sm font-medium resize-none"
             />
             <button
               type="button"
@@ -552,21 +555,21 @@ export default function AgentsPage() {
                 !promptInput.trim() || isSending || !permissions.canRunAgents
               }
               aria-label="Kirim prompt"
-              className="h-11 px-4 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 disabled:bg-zinc-300 disabled:cursor-not-allowed inline-flex items-center gap-1.5 shrink-0 transition-colors"
+              className="nb-btn h-11 px-5 bg-[#2563eb] text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
             >
               <Send className="w-4 h-4" />
               <span>Kirim</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#09090b]">
             <div className="flex flex-wrap items-center gap-3">
               <select
                 aria-label="Mode AI Agent"
                 value={mode}
                 onChange={(e) => setMode(e.target.value as "auto" | "custom")}
                 disabled={!permissions.canRunAgents}
-                className="text-xs font-medium bg-white border border-zinc-300 rounded-md px-2.5 py-1 text-zinc-800 focus:outline-none focus:border-zinc-900 cursor-pointer"
+                className="nb-input text-xs font-bold px-2.5 py-1 cursor-pointer"
               >
                 <option value="auto">Otomatis Multi-Agent</option>
                 <option value="custom">
@@ -580,7 +583,7 @@ export default function AgentsPage() {
                   checked={noLayoffs}
                   onChange={(e) => setNoLayoffs(e.target.checked)}
                   disabled={!permissions.canRunAgents}
-                  className="w-3.5 h-3.5 accent-zinc-900"
+                  className="w-4 h-4 accent-[#09090b]"
                 />
                 <span>Tanpa PHK</span>
               </label>
@@ -591,13 +594,13 @@ export default function AgentsPage() {
                   checked={keepQuality}
                   onChange={(e) => setKeepQuality(e.target.checked)}
                   disabled={!permissions.canRunAgents}
-                  className="w-3.5 h-3.5 accent-zinc-900"
+                  className="w-4 h-4 accent-[#09090b]"
                 />
                 <span>Jaga Mutu</span>
               </label>
             </div>
 
-            <span className="text-[11px] text-zinc-400">
+            <span className="nb-mono text-[11px] font-bold text-[#09090b]/70">
               Enter kirim • Shift+Enter baris baru
             </span>
           </div>

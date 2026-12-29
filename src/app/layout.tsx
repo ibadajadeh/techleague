@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
-const poppins = Poppins({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
   display: "swap",
 });
 
@@ -22,8 +29,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${poppins.variable} h-full antialiased`}>
-      <body className="min-h-full bg-zinc-50 text-zinc-900 font-sans">
+    <html
+      lang="id"
+      className={`${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-[#fffdf5] text-[#09090b] font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>

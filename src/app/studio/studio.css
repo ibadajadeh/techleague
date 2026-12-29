@@ -1,0 +1,316 @@
+/* Scoped Brutalist Design System for /studio (KRAKE®) */
+
+.studio-root {
+  --studio-paper: #f4f2ec;
+  --studio-paper-deep: #e8e4da;
+  --studio-ink: #0b0b0b;
+  --studio-ink-soft: #2a2a2a;
+  --studio-lime: #d4ff00;
+  --studio-red: #ff2e00;
+  --studio-red-dark: #c42100;
+  --studio-white: #ffffff;
+
+  --shadow-sm: 4px 4px 0 #0b0b0b;
+  --shadow-md: 7px 7px 0 #0b0b0b;
+  --shadow-lg: 12px 12px 0 #0b0b0b;
+  --shadow-lime: 8px 8px 0 #d4ff00;
+  --shadow-red: 8px 8px 0 #ff2e00;
+
+  --ease-brute: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+
+  background-color: var(--studio-paper);
+  color: var(--studio-ink);
+  font-family: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  overflow-x: clip;
+  position: relative;
+}
+
+.studio-display {
+  font-family: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.studio-mono {
+  font-family: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+}
+
+/* Tactile architectural grid background */
+.studio-grid-bg {
+  background-color: var(--studio-paper);
+  background-image:
+    linear-gradient(to right, rgba(11, 11, 11, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 11, 11, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.studio-grid-dark {
+  background-color: var(--studio-ink);
+  background-image:
+    linear-gradient(to right, rgba(244, 242, 236, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Subtle analog paper grain overlay */
+.studio-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hard brutalist buttons */
+.brute-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--studio-ink);
+  border-radius: 0;
+  font-family: var(--font-space-mono), monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-snap), box-shadow 140ms var(--ease-snap), background-color 140ms ease, color 140ms ease;
+}
+
+.brute-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--studio-ink);
+}
+
+.brute-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--studio-ink);
+}
+
+.brute-btn:focus-visible,
+.studio-root a:focus-visible,
+.studio-root button:focus-visible,
+.studio-root input:focus-visible,
+.studio-root textarea:focus-visible {
+  outline: 3px solid var(--studio-red);
+  outline-offset: 3px;
+}
+
+/* Inverted button shadow on dark background */
+.brute-btn-dark {
+  border-color: var(--studio-paper);
+  box-shadow: 4px 4px 0 var(--studio-lime);
+}
+
+.brute-btn-dark:hover {
+  box-shadow: 7px 7px 0 var(--studio-lime);
+}
+
+.brute-btn-dark:active {
+  box-shadow: 1px 1px 0 var(--studio-lime);
+}
+
+/* Brutalist card */
+.brute-card {
+  border: 2px solid var(--studio-ink);
+  border-radius: 0;
+  box-shadow: var(--shadow-md);
+  transition: transform 200ms var(--ease-brute), box-shadow 200ms var(--ease-brute);
+}
+
+.brute-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 10px 10px 0 var(--studio-ink);
+}
+
+/* Hero kinetic line mask reveal */
+@keyframes brute-mask-up {
+  from {
+    transform: translate3d(0, 112%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.brute-mask-line {
+  overflow: hidden;
+  display: block;
+}
+
+.brute-mask-inner {
+  display: block;
+  transform: translate3d(0, 112%, 0);
+  animation: brute-mask-up 720ms var(--ease-brute) forwards;
+}
+
+/* Scroll reveal component */
+.brute-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 540ms var(--ease-brute), transform 580ms var(--ease-brute);
+  will-change: transform, opacity;
+}
+
+.brute-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.brute-reveal-wipe {
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, 18px, 0);
+  transition: clip-path 650ms var(--ease-brute), transform 650ms var(--ease-brute);
+}
+
+.brute-reveal-wipe[data-visible="true"] {
+  clip-path: inset(0 0 0 0);
+  transform: translate3d(0, 0, 0);
+}
+
+/* Hazard dual-direction marquee */
+@keyframes studio-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes studio-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.marquee-left {
+  animation: studio-marquee-left 22s linear infinite;
+}
+
+.marquee-right {
+  animation: studio-marquee-right 28s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Live blinking studio beacon */
+@keyframes studio-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.2;
+  }
+}
+
+.studio-blink {
+  animation: studio-blink 1.4s steps(1, end) infinite;
+}
+
+/* Slow ambient stamp rotation (for badges) */
+@keyframes studio-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.studio-spin-slow {
+  animation: studio-spin 18s linear infinite;
+}
+
+/* Modal pop animation */
+@keyframes studio-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.studio-modal-panel {
+  animation: studio-modal-in 260ms var(--ease-brute) forwards;
+}
+
+/* Brutalist diagonal hazard stripe */
+.studio-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--studio-ink),
+    var(--studio-ink) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
+
+.studio-stripes-lime {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--studio-lime),
+    var(--studio-lime) 10px,
+    var(--studio-ink) 10px,
+    var(--studio-ink) 20px
+  );
+}
+
+/* Team photo editorial halftone/mono shift */
+.team-photo {
+  filter: grayscale(100%) contrast(1.18);
+  transition: filter 300ms var(--ease-brute), transform 420ms var(--ease-brute);
+}
+
+.team-card:hover .team-photo,
+.team-card:focus-within .team-photo {
+  filter: grayscale(0%) contrast(1.06);
+  transform: scale(1.04);
+}
+
+/* Respect user motion preferences strictly */
+@media (prefers-reduced-motion: reduce) {
+  .brute-mask-inner {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .brute-reveal,
+  .brute-reveal-wipe {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .marquee-left,
+  .marquee-right,
+  .studio-blink,
+  .studio-spin-slow,
+  .studio-modal-panel {
+    animation: none !important;
+  }
+
+  .brute-btn,
+  .brute-card,
+  .team-photo {
+    transition: none !important;
+  }
+}

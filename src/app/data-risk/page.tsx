@@ -86,60 +86,68 @@ export default function DataRiskPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-medium text-zinc-500">
-          Business Data Center & Risk Assessment
-        </p>
-        <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900 mt-0.5">
-          Pusat Data Bisnis & Evaluasi Risiko
+        <span className="nb-badge bg-[#c4b5fd] text-[#09090b] px-2.5 py-0.5 text-[11px]">
+          Business Data Center &amp; Risk Assessment
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#09090b] mt-2 tracking-tight">
+          Pusat Data Bisnis &amp; Evaluasi Risiko
         </h1>
       </div>
 
       {/* Data Quality Summary */}
-      <div className="bg-white border border-zinc-200 rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 text-xs">
+      <div className="nb-box bg-white grid grid-cols-2 lg:grid-cols-4 divide-y-[3px] sm:divide-y-0 sm:divide-x-[3px] divide-[#09090b] text-xs">
         <div className="p-4">
-          <div className="text-zinc-500">Total Catatan Data</div>
-          <div className="text-lg font-semibold text-zinc-900 tabular-nums mt-0.5">
+          <div className="nb-mono font-bold uppercase text-[#09090b]/70">
+            Total Catatan Data
+          </div>
+          <div className="nb-mono text-xl font-bold text-[#09090b] tabular-nums mt-1">
             {businessRows.length} Baris
           </div>
         </div>
-        <div className="p-4">
-          <div className="text-zinc-500">Lolos Validasi Skema</div>
-          <div className="text-lg font-semibold text-emerald-700 tabular-nums mt-0.5">
+        <div className="p-4 bg-[#00e59b]">
+          <div className="nb-mono font-bold uppercase text-[#09090b]">
+            Lolos Validasi Skema
+          </div>
+          <div className="nb-mono text-xl font-bold text-[#09090b] tabular-nums mt-1">
             {validCount} / {businessRows.length} Valid
           </div>
         </div>
         <div className="p-4">
-          <div className="text-zinc-500">Risiko Teridentifikasi</div>
-          <div className="text-lg font-semibold text-zinc-900 tabular-nums mt-0.5">
+          <div className="nb-mono font-bold uppercase text-[#09090b]/70">
+            Risiko Teridentifikasi
+          </div>
+          <div className="nb-mono text-xl font-bold text-[#09090b] tabular-nums mt-1">
             {INITIAL_RISKS.length} Item
           </div>
         </div>
-        <div className="p-4">
-          <div className="text-zinc-500">Skor Risiko Tertinggi</div>
-          <div className="text-lg font-semibold text-amber-700 tabular-nums mt-0.5">
+        <div className="p-4 bg-[#ffe500]">
+          <div className="nb-mono font-bold uppercase text-[#09090b]">
+            Skor Risiko Tertinggi
+          </div>
+          <div className="nb-mono text-xl font-bold text-[#09090b] tabular-nums mt-1">
             12 / 25 (Terkendali)
           </div>
         </div>
       </div>
 
       {/* Business Data Table */}
-      <div className="bg-white border border-zinc-200 rounded-lg overflow-hidden">
-        <div className="p-5 border-b border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="nb-box-lg bg-white overflow-hidden">
+        <div className="p-5 bg-[#f4f0e4] border-b-[3px] border-[#09090b] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-900">
-              Data Operasional & Keuangan
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#09090b]">
+              Data Operasional &amp; Keuangan
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="nb-mono text-xs font-medium text-[#09090b]/75 mt-0.5">
               Kolom CSV: periode, departemen, pendapatan, biaya, utilisasi
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
               aria-label="Filter departemen"
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-700"
+              className="nb-input px-3 py-1.5 text-xs font-bold"
             >
               {departments.map((d) => (
                 <option key={d} value={d}>
@@ -159,7 +167,7 @@ export default function DataRiskPage() {
               type="button"
               onClick={handleLoadExtraSample}
               disabled={!permissions.canUploadData}
-              className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 disabled:opacity-50 text-xs font-medium text-zinc-700"
+              className="nb-btn bg-white text-[#09090b] px-3 py-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               + Muat Contoh Data
             </button>
@@ -167,7 +175,7 @@ export default function DataRiskPage() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={!permissions.canUploadData}
-              className="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-300 text-xs font-medium text-white"
+              className="nb-btn bg-[#2563eb] text-white px-3.5 py-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Unggah CSV
             </button>
@@ -175,7 +183,7 @@ export default function DataRiskPage() {
         </div>
 
         {uploadNotice && (
-          <div className="px-5 py-2.5 bg-zinc-50 border-b border-zinc-200 text-xs text-emerald-700 font-medium">
+          <div className="px-5 py-2.5 bg-[#00e59b] border-b-[3px] border-[#09090b] nb-mono text-xs text-[#09090b] font-bold">
             {uploadNotice}
           </div>
         )}
@@ -183,37 +191,39 @@ export default function DataRiskPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="bg-zinc-50 text-zinc-500 border-b border-zinc-200">
-                <th className="py-3 px-5 font-medium">Periode</th>
-                <th className="py-3 px-5 font-medium">Departemen</th>
-                <th className="py-3 px-5 font-medium">Pendapatan</th>
-                <th className="py-3 px-5 font-medium">Biaya</th>
-                <th className="py-3 px-5 font-medium">Utilisasi</th>
-                <th className="py-3 px-5 font-medium">Status</th>
+              <tr className="bg-[#ffe500] text-[#09090b] border-b-[3px] border-[#09090b] nb-mono text-xs uppercase">
+                <th className="py-3 px-5 font-bold">Periode</th>
+                <th className="py-3 px-5 font-bold">Departemen</th>
+                <th className="py-3 px-5 font-bold">Pendapatan</th>
+                <th className="py-3 px-5 font-bold">Biaya</th>
+                <th className="py-3 px-5 font-bold">Utilisasi</th>
+                <th className="py-3 px-5 font-bold">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200">
+            <tbody className="divide-y-[2px] divide-[#09090b]">
               {filteredRows.map((row, index) => (
-                <tr key={index} className="hover:bg-zinc-50/70">
-                  <td className="py-3 px-5 font-medium text-zinc-900 tabular-nums">
+                <tr key={index} className="hover:bg-[#fffdf5]">
+                  <td className="py-3 px-5 nb-mono font-bold text-[#09090b] tabular-nums">
                     {row.periode}
                   </td>
-                  <td className="py-3 px-5 text-zinc-700">{row.departemen}</td>
-                  <td className="py-3 px-5 text-zinc-900 tabular-nums">
+                  <td className="py-3 px-5 font-semibold text-[#09090b]">
+                    {row.departemen}
+                  </td>
+                  <td className="py-3 px-5 nb-mono font-bold text-[#09090b] tabular-nums">
                     {row.pendapatan}
                   </td>
-                  <td className="py-3 px-5 text-zinc-600 tabular-nums">
+                  <td className="py-3 px-5 nb-mono font-medium text-[#09090b]/80 tabular-nums">
                     {row.biaya}
                   </td>
-                  <td className="py-3 px-5 text-zinc-700 tabular-nums">
+                  <td className="py-3 px-5 nb-mono font-bold text-[#09090b] tabular-nums">
                     {row.utilisasi}
                   </td>
                   <td className="py-3 px-5">
                     <span
-                      className={`text-xs font-medium ${
+                      className={`nb-badge px-2 py-0.5 text-[10px] ${
                         row.statusValidasi === "Valid"
-                          ? "text-emerald-700"
-                          : "text-amber-700"
+                          ? "bg-[#00e59b] text-[#09090b]"
+                          : "bg-[#ffe500] text-[#09090b]"
                       }`}
                     >
                       {row.statusValidasi}
@@ -229,47 +239,51 @@ export default function DataRiskPage() {
       {/* Risk Register & 5x5 Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Risk Register */}
-        <div className="lg:col-span-8 bg-white border border-zinc-200 rounded-lg overflow-hidden">
-          <div className="p-5 border-b border-zinc-200">
-            <h2 className="text-sm font-semibold text-zinc-900">
-              Register Risiko & Rencana Mitigasi
+        <div className="lg:col-span-8 nb-box-lg bg-white overflow-hidden">
+          <div className="p-5 bg-[#f4f0e4] border-b-[3px] border-[#09090b]">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#09090b]">
+              Register Risiko &amp; Rencana Mitigasi
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs font-medium text-[#09090b]/75 mt-0.5">
               Skor awal (Kemungkinan × Dampak) dibandingkan dengan skor sisa
               setelah mitigasi.
             </p>
           </div>
 
-          <div className="divide-y divide-zinc-200">
+          <div className="divide-y-[2.5px] divide-[#09090b]">
             {INITIAL_RISKS.map((risk) => {
               const score = risk.likelihood * risk.impact;
               return (
-                <div key={risk.id} className="p-5 space-y-2">
+                <div key={risk.id} className="p-5 space-y-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs text-zinc-400">
+                      <div className="nb-mono text-[11px] font-bold uppercase text-[#2563eb]">
                         {risk.id} • {risk.department} • {risk.scenario}
                       </div>
-                      <div className="text-sm font-medium text-zinc-900 mt-0.5">
+                      <div className="text-sm font-bold text-[#09090b] mt-0.5">
                         {risk.title}
                       </div>
                     </div>
-                    <div className="text-right shrink-0 text-xs tabular-nums">
+                    <div className="text-right shrink-0 space-y-1 tabular-nums">
                       <div
-                        className={`font-semibold ${
-                          score >= 12 ? "text-amber-700" : "text-zinc-800"
+                        className={`nb-badge px-2 py-0.5 text-[10px] ${
+                          score >= 12
+                            ? "bg-[#ffe500] text-[#09090b]"
+                            : "bg-[#f4f0e4] text-[#09090b]"
                         }`}
                       >
                         Skor {score}/25
                       </div>
-                      <div className="text-[11px] text-emerald-700">
+                      <div className="nb-mono text-[11px] font-bold text-[#09090b]">
                         Sisa: {risk.residualScore}/25
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded px-3 py-2">
-                    <span className="font-medium text-zinc-800">Mitigasi ({risk.owner}): </span>
+                  <div className="text-xs font-medium text-[#09090b] bg-[#fffdf5] border-2 border-[#09090b] px-3 py-2">
+                    <span className="font-bold">
+                      Mitigasi ({risk.owner}):{" "}
+                    </span>
                     {risk.mitigation}
                   </div>
                 </div>
@@ -279,12 +293,12 @@ export default function DataRiskPage() {
         </div>
 
         {/* 5x5 Visual Matrix */}
-        <div className="lg:col-span-4 bg-white border border-zinc-200 rounded-lg p-5 space-y-4 self-start">
-          <div>
-            <h2 className="text-sm font-semibold text-zinc-900">
+        <div className="lg:col-span-4 nb-box-lg bg-white p-5 space-y-4 self-start">
+          <div className="border-b-[3px] border-[#09090b] pb-3">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#09090b]">
               Peta Risiko (5×5)
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs font-medium text-[#09090b]/75 mt-0.5">
               Baris: Kemungkinan (5 ke 1) • Kolom: Dampak (1 ke 5)
             </p>
           </div>
@@ -298,19 +312,23 @@ export default function DataRiskPage() {
                 const cellScore = likelihood * impact;
                 const cellTone =
                   cellScore >= 15
-                    ? "bg-rose-50 border-rose-200 text-rose-800"
+                    ? "bg-[#ff6b9d] text-[#09090b]"
                     : cellScore >= 9
-                    ? "bg-amber-50 border-amber-200 text-amber-800"
-                    : "bg-zinc-50 border-zinc-200 text-zinc-500";
+                    ? "bg-[#ffe500] text-[#09090b]"
+                    : "bg-[#f4f0e4] text-[#09090b]/70";
 
                 return (
                   <div
                     key={`${likelihood}-${impact}`}
                     title={`Kemungkinan ${likelihood} × Dampak ${impact} = ${cellScore}`}
-                    className={`h-11 rounded border flex flex-col items-center justify-center font-medium ${cellTone}`}
+                    className={`h-11 border-2 border-[#09090b] flex flex-col items-center justify-center nb-mono font-bold ${cellTone} ${
+                      cellRisks.length > 0
+                        ? "shadow-[3px_3px_0_#09090b] ring-2 ring-[#09090b] ring-inset text-[#09090b]"
+                        : ""
+                    }`}
                   >
                     {cellRisks.length > 0 ? (
-                      <span className="text-[10px] font-semibold text-zinc-900">
+                      <span className="text-[10px] font-bold">
                         {cellRisks.map((r) => r.id).join(", ")}
                       </span>
                     ) : (
@@ -322,8 +340,8 @@ export default function DataRiskPage() {
             )}
           </div>
 
-          <div className="text-[11px] text-zinc-500 space-y-1 pt-2 border-t border-zinc-100">
-            <div>• Sel berlabel RSK menunjukkan posisi risiko aktif.</div>
+          <div className="text-[11px] font-semibold text-[#09090b]/80 space-y-1 pt-3 border-t-2 border-[#09090b]">
+            <div>• Sel berbingkai tebal berlabel RSK menunjukkan posisi risiko aktif sesuai tingkat keparahan.</div>
             <div>
               • Seluruh risiko berada di zona terkendali (≤12/25) setelah
               mitigasi.
