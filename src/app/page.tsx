@@ -100,11 +100,15 @@ const GOVERNANCE_POINTS = [
 ];
 
 export default function HomePage() {
-  const { dbStatus } = useNexus();
+  const { user, authLoading, dbStatus } = useNexus();
   const [previewScenarioId, setPreviewScenarioId] = useState<"A" | "B" | "C">(
     "C"
   );
   const [activeAgentId, setActiveAgentId] = useState<string>("orchestrator");
+
+  const isLoggedIn = Boolean(user);
+  const protectedHref = (target: string) =>
+    isLoggedIn ? target : `/login?next=${encodeURIComponent(target)}`;
 
   const previewScenario =
     DEFAULT_SCENARIOS.find((s) => s.id === previewScenarioId) ??
@@ -160,19 +164,29 @@ export default function HomePage() {
               />
               {dbStatus.connected ? "Neon Terhubung" : "Prototipe Lokal"}
             </span>
-            <Link
-              href="/login"
-              className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs sm:text-sm font-medium hover:bg-zinc-50 transition-colors"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 transition-colors"
-            >
-              Buka Workspace
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            {!authLoading &&
+              (isLoggedIn ? (
+                <>
+                  <span className="hidden md:inline text-xs text-zinc-600">
+                    {user?.fullName}
+                  </span>
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 transition-colors"
+                  >
+                    Buka Workspace
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 transition-colors"
+                >
+                  Masuk
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              ))}
           </div>
         </div>
       </header>
@@ -201,19 +215,39 @@ export default function HomePage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition-colors"
-                >
-                  Masuk ke Dashboard
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/agents"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-sm font-medium hover:bg-zinc-50 transition-colors"
-                >
-                  Coba Orkestrasi Agent
-                </Link>
+                {isLoggedIn ? (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition-colors"
+                    >
+                      Buka Dashboard
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      href="/agents"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-sm font-medium hover:bg-zinc-50 transition-colors"
+                    >
+                      Orkestrasi Agent
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition-colors"
+                    >
+                      Masuk untuk Memulai
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <a
+                      href="#modul"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-sm font-medium hover:bg-zinc-50 transition-colors"
+                    >
+                      Lihat Fitur Platform
+                    </a>
+                  </>
+                )}
               </div>
 
               <div className="pt-4 border-t border-zinc-100 grid grid-cols-3 gap-4 text-xs">
@@ -338,10 +372,10 @@ export default function HomePage() {
                       Baseline awal: Rp 500 Jt → Target: Rp 550 Jt+
                     </span>
                     <Link
-                      href="/simulations"
+                      href={protectedHref("/simulations")}
                       className="font-medium text-blue-700 hover:underline"
                     >
-                      Buka Lab →
+                      {isLoggedIn ? "Buka Lab →" : "Masuk untuk Buka Lab →"}
                     </Link>
                   </div>
                 </div>
@@ -525,10 +559,12 @@ export default function HomePage() {
 
                 <div className="flex justify-end">
                   <Link
-                    href="/agents"
+                    href={protectedHref("/agents")}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:underline"
                   >
-                    Jalankan seluruh agent di Agent Control Center
+                    {isLoggedIn
+                      ? "Jalankan seluruh agent di Agent Control Center"
+                      : "Masuk untuk menjalankan agent"}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -560,7 +596,7 @@ export default function HomePage() {
               return (
                 <Link
                   key={mod.title}
-                  href={mod.route}
+                  href={protectedHref(mod.route)}
                   className="bg-white border border-zinc-200 rounded-lg p-5 hover:border-zinc-400 transition-colors flex flex-col justify-between"
                 >
                   <div>
@@ -578,7 +614,7 @@ export default function HomePage() {
                     </p>
                   </div>
                   <div className="text-xs font-medium text-zinc-900 mt-4 flex items-center gap-1">
-                    Buka modul
+                    {isLoggedIn ? "Buka modul" : "Masuk untuk akses"}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </Link>
@@ -657,18 +693,29 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href="/dashboard"
-                className="px-4 py-2.5 rounded-lg bg-white text-zinc-900 text-sm font-medium hover:bg-zinc-100 transition-colors"
-              >
-                Buka Dashboard
-              </Link>
-              <Link
-                href="/approvals"
-                className="px-4 py-2.5 rounded-lg border border-zinc-700 text-white text-sm font-medium hover:bg-zinc-800 transition-colors"
-              >
-                Pusat Persetujuan
-              </Link>
+              {isLoggedIn ? (
+                <>
+                  <Link
+                    href="/dashboard"
+                    className="px-4 py-2.5 rounded-lg bg-white text-zinc-900 text-sm font-medium hover:bg-zinc-100 transition-colors"
+                  >
+                    Buka Dashboard
+                  </Link>
+                  <Link
+                    href="/approvals"
+                    className="px-4 py-2.5 rounded-lg border border-zinc-700 text-white text-sm font-medium hover:bg-zinc-800 transition-colors"
+                  >
+                    Pusat Persetujuan
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="px-5 py-2.5 rounded-lg bg-white text-zinc-900 text-sm font-medium hover:bg-zinc-100 transition-colors"
+                >
+                  Masuk Sekarang
+                </Link>
+              )}
             </div>
           </div>
         </section>

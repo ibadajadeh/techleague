@@ -50,7 +50,9 @@ export async function checkDatabaseConnection(): Promise<{
       connected: false,
       mode: "demo",
       message:
-        error instanceof Error
+        process.env.NODE_ENV === "production"
+          ? "Gagal terhubung ke Neon PostgreSQL."
+          : error instanceof Error
           ? `Gagal terhubung ke Neon: ${error.message}`
           : "Gagal terhubung ke Neon PostgreSQL.",
     };

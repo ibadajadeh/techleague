@@ -62,6 +62,12 @@ async function run() {
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE`
   );
   await sql.query(
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id TEXT`
+  );
+  await sql.query(
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT`
+  );
+  await sql.query(
     `ALTER TABLE execution_tasks ADD COLUMN IF NOT EXISTS task_code TEXT`
   );
   await sql.query(

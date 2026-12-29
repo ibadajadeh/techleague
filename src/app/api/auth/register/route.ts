@@ -2,10 +2,20 @@ import { connection, NextResponse } from "next/server";
 import { getSqlClient } from "@/lib/db";
 import { createSession, hashPassword } from "@/lib/auth";
 import { getDefaultOrganizationId, logAuditEvent } from "@/lib/nexus-db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   await connection();
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan pendaftaran. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
+
     const sql = getSqlClient();
     if (!sql) {
       return NextResponse.json(
@@ -30,9 +40,10 @@ export async function POST(request: Request) {
         ? body.roleCode
         : "manager";
 
-    if (!fullName || !email || password.length < 6) {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!fullName || fullName.length > 120 || !emailValid || password.length < 6 || password.length > 128) {
       return NextResponse.json(
-        { error: "Nama, email, dan password minimal 6 karakter wajib diisi." },
+        { error: "Nama, format email valid, dan password (6–128 karakter) wajib diisi." },
         { status: 400 }
       );
     }

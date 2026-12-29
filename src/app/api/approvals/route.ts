@@ -1,7 +1,7 @@
 import { connection, NextResponse } from "next/server";
 import { getSqlClient } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getDefaultOrganizationId, logAuditEvent } from "@/lib/nexus-db";
+import { logAuditEvent } from "@/lib/nexus-db";
 
 export async function POST(request: Request) {
   await connection();
@@ -15,20 +15,20 @@ export async function POST(request: Request) {
     }
 
     const user = await getCurrentUser();
-    if (user && user.accountType !== "admin" && user.roleCode !== "ceo") {
+    if (!user) {
+      return NextResponse.json(
+        { error: "Silakan login terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+    if (user.accountType !== "admin" && user.roleCode !== "ceo") {
       return NextResponse.json(
         { error: "Hanya Admin / CEO yang dapat menyetujui keputusan." },
         { status: 403 }
       );
     }
 
-    const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
-    if (!orgId) {
-      return NextResponse.json(
-        { error: "Organisasi tidak ditemukan." },
-        { status: 400 }
-      );
-    }
+    const orgId = user.organizationId;
 
     const body = (await request.json()) as {
       decision?: "approved" | "revision_requested" | "rejected" | "pending";

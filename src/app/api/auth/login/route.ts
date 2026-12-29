@@ -2,10 +2,20 @@ import { connection, NextResponse } from "next/server";
 import { getSqlClient } from "@/lib/db";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/nexus-db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   await connection();
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`login:${ip}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan login. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
+
     const sql = getSqlClient();
     if (!sql) {
       return NextResponse.json(
@@ -22,9 +32,9 @@ export async function POST(request: Request) {
     const email = (body.email || "").trim().toLowerCase();
     const password = body.password || "";
 
-    if (!email || !password) {
+    if (!email || !password || password.length > 128) {
       return NextResponse.json(
-        { error: "Email dan password wajib diisi." },
+        { error: "Email dan password wajib diisi dengan benar." },
         { status: 400 }
       );
     }
@@ -72,6 +82,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await sql.query(`DELETE FROM user_sessions WHERE expires_at < NOW()`);
     await createSession(user.id as string);
 
     await logAuditEvent({

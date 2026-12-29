@@ -1,7 +1,7 @@
 import { connection, NextResponse } from "next/server";
 import { getSqlClient } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getDefaultOrganizationId, logAuditEvent } from "@/lib/nexus-db";
+import { logAuditEvent } from "@/lib/nexus-db";
 
 interface IncomingRow {
   periode: string;
@@ -24,20 +24,20 @@ export async function POST(request: Request) {
     }
 
     const user = await getCurrentUser();
-    if (user && user.roleCode === "auditor") {
+    if (!user) {
+      return NextResponse.json(
+        { error: "Silakan login terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+    if (user.roleCode === "auditor") {
       return NextResponse.json(
         { error: "Auditor hanya memiliki akses baca." },
         { status: 403 }
       );
     }
 
-    const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
-    if (!orgId) {
-      return NextResponse.json(
-        { error: "Organisasi tidak ditemukan." },
-        { status: 400 }
-      );
-    }
+    const orgId = user.organizationId;
 
     const body = (await request.json()) as {
       rows?: IncomingRow[];
@@ -51,8 +51,14 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (rows.length > 500) {
+      return NextResponse.json(
+        { error: "Maksimal 500 baris data per unggahan." },
+        { status: 400 }
+      );
+    }
 
-    const fileName = body.fileName || "upload.csv";
+    const fileName = String(body.fileName || "upload.csv").slice(0, 120);
 
     for (const r of rows) {
       await sql.query(

@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL DEFAULT '',
+  google_id TEXT,
+  avatar_url TEXT,
   account_type TEXT NOT NULL DEFAULT 'user' CHECK (account_type IN ('admin', 'user')),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

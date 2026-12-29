@@ -1,7 +1,6 @@
 import { connection, NextResponse } from "next/server";
 import { getSqlClient } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getDefaultOrganizationId } from "@/lib/nexus-db";
 
 export async function POST(request: Request) {
   await connection();
@@ -20,10 +19,13 @@ export async function POST(request: Request) {
       : "C";
 
     const user = await getCurrentUser();
-    const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
-    if (!orgId) {
-      return NextResponse.json({ ok: false }, { status: 400 });
+    if (!user) {
+      return NextResponse.json(
+        { error: "Silakan login terlebih dahulu." },
+        { status: 401 }
+      );
     }
+    const orgId = user.organizationId;
 
     const scRows = await sql.query(
       `SELECT ss.id, ss.strategic_request_id

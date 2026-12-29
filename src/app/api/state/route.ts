@@ -1,7 +1,7 @@
 import { connection, NextResponse } from "next/server";
 import { getSqlClient } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { formatTimestampWib, getDefaultOrganizationId } from "@/lib/nexus-db";
+import { formatTimestampWib } from "@/lib/nexus-db";
 
 export async function GET() {
   await connection();
@@ -12,10 +12,13 @@ export async function GET() {
     }
 
     const user = await getCurrentUser();
-    const orgId = user?.organizationId ?? (await getDefaultOrganizationId());
-    if (!orgId) {
-      return NextResponse.json({ connected: false });
+    if (!user) {
+      return NextResponse.json(
+        { connected: false, error: "Silakan login terlebih dahulu." },
+        { status: 401 }
+      );
     }
+    const orgId = user.organizationId;
 
     const dataRows = await sql.query(
       `SELECT periode, departemen, pendapatan, biaya, utilisasi, status_validasi

@@ -1,14 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Lock, ShieldCheck, User } from "lucide-react";
 import { useNexus } from "@/context/NexusContext";
 
-export default function LoginPage() {
+const OAUTH_ERROR_MAP: Record<string, string> = {
+  google_not_configured:
+    "Login Google belum dikonfigurasi. Tambahkan GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di .env.local atau Environment Variables.",
+  google_failed:
+    "Login Google dibatalkan atau gagal diverifikasi. Silakan coba lagi.",
+  google_unverified: "Email Google Anda belum terverifikasi.",
+  account_disabled: "Akun ini sedang dinonaktifkan oleh admin.",
+  db_unavailable: "Database Neon belum tersedia.",
+};
+
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { refreshAuth, refreshState } = useNexus();
+
+  const urlError = searchParams.get("error");
+  const nextPath = searchParams.get("next") || "/dashboard";
+  const safeNext =
+    nextPath.startsWith("/") && !nextPath.startsWith("//")
+      ? nextPath
+      : "/dashboard";
 
   const [tab, setTab] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
@@ -17,6 +35,10 @@ export default function LoginPage() {
   const [roleCode, setRoleCode] = useState("manager");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const displayedError =
+    errorMsg ??
+    (urlError ? OAUTH_ERROR_MAP[urlError] || "Gagal memproses login Google." : null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +68,13 @@ export default function LoginPage() {
 
       await refreshAuth();
       await refreshState();
-      router.push("/dashboard");
+      const params = new URLSearchParams(window.location.search);
+      const nextPath = params.get("next");
+      const safeNext =
+        nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+          ? nextPath
+          : "/dashboard";
+      router.push(safeNext);
     } catch {
       setErrorMsg("Gagal terhubung ke server.");
       setSubmitting(false);
@@ -200,9 +228,9 @@ export default function LoginPage() {
               </div>
             )}
 
-            {errorMsg && (
+            {displayedError && (
               <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
-                {errorMsg}
+                {displayedError}
               </div>
             )}
 
@@ -221,6 +249,39 @@ export default function LoginPage() {
               </span>
             </button>
           </form>
+
+          <div className="relative flex items-center py-0.5">
+            <div className="flex-grow border-t border-zinc-200" />
+            <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-zinc-400">
+              atau
+            </span>
+            <div className="flex-grow border-t border-zinc-200" />
+          </div>
+
+          <a
+            href={`/api/auth/google?next=${encodeURIComponent(safeNext)}`}
+            className="w-full py-2.5 px-4 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+            <span>Masuk dengan Google</span>
+          </a>
 
           {/* Quick Demo Accounts */}
           <div className="pt-4 border-t border-zinc-200 space-y-2.5">
@@ -266,5 +327,19 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-zinc-50 flex items-center justify-center text-sm text-zinc-500">
+          Memuat halaman login...
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

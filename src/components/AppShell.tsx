@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -9,7 +9,6 @@ import {
   Database,
   LayoutDashboard,
   LineChart,
-  LogIn,
   LogOut,
   Menu,
   ShieldCheck,
@@ -17,7 +16,6 @@ import {
   X,
 } from "lucide-react";
 import { useNexus } from "@/context/NexusContext";
-import { ROLE_PERMISSIONS, UserRole } from "@/data/nexusData";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
@@ -30,17 +28,35 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, role, setRole, dbStatus, approvalStatus } = useNexus();
+  const { user, authLoading, logout, role, dbStatus, approvalStatus } = useNexus();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isPublicPage = pathname === "/" || pathname === "/login";
+
+  useEffect(() => {
+    if (!isPublicPage && !authLoading && !user) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [isPublicPage, authLoading, user, pathname, router]);
+
   // Halaman utama (/) dan /login tampil tanpa sidebar aplikasi
-  if (pathname === "/" || pathname === "/login") {
+  if (isPublicPage) {
     return <>{children}</>;
   }
 
-  const roles = Object.keys(ROLE_PERMISSIONS) as UserRole[];
+  // Jangan tampilkan isi dashboard sebelum sesi terverifikasi
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-zinc-50 text-zinc-600 text-sm">
+        {authLoading
+          ? "Memverifikasi sesi login..."
+          : "Mengarahkan ke halaman login..."}
+      </div>
+    );
+  }
+
   const navItems =
-    user?.accountType === "admin"
+    user.accountType === "admin"
       ? [...NAV_ITEMS, { href: "/admin", label: "Kelola Akun", icon: Users }]
       : NAV_ITEMS;
 
@@ -124,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Bottom Controls: User Account, Role, DB Status & Back */}
         <div className="p-3 border-t border-zinc-200 space-y-3">
-          {user ? (
+          {user && (
             <div className="rounded-md bg-zinc-50 border border-zinc-200 p-2.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -154,35 +170,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>Keluar</span>
               </button>
             </div>
-          ) : (
-            <Link
-              href="/login"
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-md bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition-colors"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Masuk / Daftar Akun</span>
-            </Link>
           )}
 
           <div>
-            <label
-              htmlFor="sidebar-role-select"
-              className="block text-[11px] font-medium text-zinc-500 mb-1"
-            >
-              Simulasi Peran
-            </label>
-            <select
-              id="sidebar-role-select"
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="w-full text-xs bg-white border border-zinc-300 rounded-md px-2.5 py-1.5 text-zinc-800 focus:outline-none focus:border-zinc-900 cursor-pointer"
-            >
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+            <div className="text-[11px] font-medium text-zinc-500 mb-1">
+              Peran Akun
+            </div>
+            <div className="w-full text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-md px-2.5 py-1.5 text-zinc-800">
+              {role}
+            </div>
           </div>
 
           <div
@@ -246,6 +242,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {children}
         </main>
+
+        <footer className="border-t border-zinc-200 bg-white mt-auto">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+            <span>NEXUS — Strategic Decision Intelligence Platform</span>
+            <span>
+              {user.organizationName} • {role} •{" "}
+              {dbStatus.connected ? "Neon PostgreSQL" : "Mode Demo"}
+            </span>
+          </div>
+        </footer>
       </div>
     </div>
   );
