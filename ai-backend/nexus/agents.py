@@ -84,7 +84,7 @@ class FinancialAgent(BaseAgent):
         return AgentResult(self.name, "ok", f"Margin {f['margin_pct']}%, selisih ke target {rp(f['target_gap'])}",
                            {**f, "anomalies": anomalies}, findings,
                            ["Laba operasional sederhana = pendapatan - total biaya (belum pajak/bunga)"],
-                           ["Data bisnis bulanan terunggah"] + v["issues"])
+                           ["Data demo/sintetis (12 bulan) — bukan data bisnis asli"] + v["issues"])
 
 
 # ---------------------------------------------------------------- Market
@@ -105,7 +105,7 @@ class MarketAgent(BaseAgent):
         assumptions = ["Pola permintaan historis berlanjut", "Tanpa data pasar eksternal (di luar lingkup MVP)"]
         return AgentResult(self.name, "ok", f"Tren permintaan {fc['trend_pct_per_month']:+.2f}%/bulan",
                            {"demand_forecast": fc, "elasticity": el["elasticity"], "elasticity_source": el["source"]},
-                           findings, assumptions, ["Kolom units_sold, avg_price"])
+                           findings, assumptions, ["Data demo/sintetis · kolom units_sold, avg_price"])
 
 
 # ---------------------------------------------------------------- Operations
@@ -119,7 +119,7 @@ class OperationsAgent(BaseAgent):
         findings = [f"Utilisasi kapasitas {o['utilization_pct']}%, produktivitas {o['units_per_head']} unit/karyawan, "
                     f"stok setara {o['inventory_cover_months']} bulan penjualan."] + o["flags"]
         return AgentResult(self.name, "ok", f"Utilisasi {o['utilization_pct']}%, {len(o['flags'])} temuan", o,
-                           findings, ["Utilisasi = produksi / kapasitas"], ["Kolom produksi, kapasitas, defect_rate, downtime"])
+                           findings, ["Utilisasi = produksi / kapasitas"], ["Data demo/sintetis · kolom produksi, kapasitas, defect_rate, downtime"])
 
 
 # ---------------------------------------------------------------- Forecast
@@ -159,7 +159,7 @@ class ForecastAgent(BaseAgent):
                            [f"Pertumbuhan organik {growth:+.2f}%/bln, inflasi biaya {infl:.2f}%/bln",
                             "Biaya tenaga kerja tetap (tanpa PHK); 70% biaya energi variabel terhadap volume",
                             "Parameter skenario bersifat ilustratif dan dapat diubah pengguna"],
-                           ["Hasil agent financial & market", "Simulasi Monte Carlo seed=42, n=1000"])
+                           ["Data demo/sintetis", "Hasil agent financial & market", "Simulasi Monte Carlo seed=42, n=1000"])
 
 
 # ---------------------------------------------------------------- Risk
@@ -181,7 +181,7 @@ class RiskAgent(BaseAgent):
         index = {k: sum(x["score"] for x in r) / (25 * len(r)) for k, r in regs.items()}
         return AgentResult(self.name, "ok", "Risk register 3 skenario", {"registers": regs, "risk_index": index},
                            findings, ["Skor = kemungkinan (1-5) x dampak (1-5); aturan berbasis parameter skenario"],
-                           ["Hasil agent forecast dan operations"])
+                           ["Data demo/sintetis · hasil agent forecast dan operations"])
 
 
 # ---------------------------------------------------------------- Resource
@@ -203,7 +203,7 @@ class ResourceAgent(BaseAgent):
                             f"produktivitas perlu naik {s['productivity_increase_needed_pct']}% tanpa tambah/kurangi karyawan"
                             + ("; lembur kemungkinan diperlukan." if s["overtime_likely"] else "."))
         return AgentResult(self.name, "ok", "Kebutuhan sumber daya per skenario", r, findings,
-                           ["Jumlah karyawan tetap"], ["Hasil agent forecast; data stok & kapasitas"])
+                           ["Jumlah karyawan tetap"], ["Data demo/sintetis · hasil agent forecast; data stok & kapasitas"])
 
 
 # ---------------------------------------------------------------- Orchestrator

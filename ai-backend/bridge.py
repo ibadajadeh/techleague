@@ -99,7 +99,7 @@ def _build_conversational_reply(
     elif intent == "identity":
         answer = (
             f"Saya **NEXUS AI Agent** yang mendampingi tim **{org_name}** mengambil keputusan strategis berbasis data.\n\n"
-            "Di balik layar, saya memadukan **data real-time dari database perusahaan**, **berita pasar terkini**, dan **8 agent analitik** "
+            "Di balik layar, saya memadukan **konteks real-time perusahaan dari database (status keputusan, tugas, aktivitas)**, **berita pasar terkini**, dan **8 agent analitik** "
             "(*Financial, Market, Operations, Forecast + Monte Carlo, Risk, Resource, dan Action Executor*) supaya setiap rekomendasi punya hitung-hitungan jelas, bukan tebakan."
         )
     else:
@@ -267,7 +267,7 @@ def run_analysis(payload: dict) -> dict:
         if agent_id == "orchestrator":
             tool_name = "plan_dag_workflow() + fetch_live_context()"
             duration_ms = 12
-            source = "Neon DB + Live News + strategic_requests"
+            source = "Konteks live (Neon DB, data demo) + Live News"
             output = (
                 f"Menggabungkan konteks real-time perusahaan dan mengarahkan {max(1, len(visible_agents) - 1)} agent "
                 f"untuk menjawab pertanyaan pengguna."
@@ -275,7 +275,7 @@ def run_analysis(payload: dict) -> dict:
         elif agent_id == "executor":
             tool_name = "prepare_proposed_actions()"
             duration_ms = 8
-            source = "approval_requests (Neon DB)"
+            source = "approval_requests (Neon DB, data demo)"
             output = (
                 f"Status approval saat ini: {live_ctx.get('approvalStatus', 'pending')}. "
                 f"Menyiapkan {len(report.proposed_actions)} aksi tindak lanjut untuk skenario rekomendasi "
@@ -288,12 +288,12 @@ def run_analysis(payload: dict) -> dict:
                 else f"{agent_id}_analysis()"
             )
             duration_ms = round(sum(e.duration_ms for e in agent_execs), 1) or 10.0
-            source = ", ".join(res.sources) if res.sources else "synthetic_manufacturing_data"
+            source = ", ".join(res.sources) if res.sources else "Data demo/sintetis (synthetic_manufacturing_data)"
             output = " | ".join(res.findings[:3]) if res.findings else res.summary
         else:
             tool_name = f"{agent_id}_analysis()"
             duration_ms = 5.0
-            source = "synthetic_manufacturing_data"
+            source = "Data demo/sintetis (synthetic_manufacturing_data)"
             output = "Selesai."
 
         traces.append({
@@ -317,9 +317,9 @@ def run_analysis(payload: dict) -> dict:
         m = fin.metrics
         sections.append(
             "### Kondisi Keuangan & Penyebab Tekanan Margin\n"
-            f"Secara operasional, rata-rata laba 3 bulan terakhir berada di **{rp(m.get('recent_3m_profit', 497e6))}/bulan** "
-            f"(margin **{m.get('recent_3m_margin_pct', 23.86):.2f}%**), turun dibanding 3 bulan awal (**{m.get('early_3m_margin_pct', 25.09):.2f}%**). "
-            f"Untuk mencapai target **+{req.target_uplift_pct:g}%** ({rp(m.get('target_monthly_profit', 547e6))}/bln), perusahaan perlu menutup selisih sekitar **{rp(m.get('gap_to_target', 50e6))}/bln**.\n\n"
+            f"Secara operasional, rata-rata laba 3 bulan terakhir berada di **{rp(m.get('avg_monthly_profit', 0.0))}/bulan** "
+            f"(margin **{m.get('margin_pct', 0.0):.2f}%**), dibandingkan 3 bulan awal (**{m.get('margin_first3_pct', 0.0):.2f}%**). "
+            f"Untuk mencapai target **+{req.target_uplift_pct:g}%** ({rp(m.get('target_monthly_profit', 0.0))}/bln), perusahaan perlu menutup selisih sekitar **{rp(m.get('target_gap', 0.0))}/bln**.\n\n"
             + "\n".join(f"- {f}" for f in fin.findings)
         )
 

@@ -16,6 +16,34 @@ import { useNexus } from "@/context/NexusContext";
 import { MULTI_AGENTS } from "@/data/nexusData";
 import type { ToolTraceItem } from "@/app/api/agent-chat/route";
 
+interface StrategyComparisonRow {
+  scenario: string;
+  name: string;
+  avg_monthly_profit: number;
+  margin_pct: number;
+  meets_target: boolean;
+  prob_meet_target: number;
+  p10: number;
+  p90: number;
+  one_off_cost: number;
+  risk_index: number;
+  feasible: boolean;
+  score: number;
+}
+
+interface StrategyRecommendation {
+  scenario: string;
+  name: string;
+  meets_target?: boolean;
+  evidence?: {
+    metrics?: StrategyComparisonRow;
+    assumptions?: string[];
+    risks?: Array<{ risk?: string; score?: number; level?: string }>;
+    sources?: string[];
+  };
+  limitations?: string[];
+}
+
 interface ChatMessage {
   id: string;
   sender: "user" | "agent";
@@ -23,7 +51,183 @@ interface ChatMessage {
   traces?: ToolTraceItem[];
   agentIds?: string[];
   engine?: string;
+  comparison?: StrategyComparisonRow[];
+  recommendation?: StrategyRecommendation | null;
   timestamp: string;
+}
+
+const formatIdrShort = (value: number) =>
+  `Rp${Math.round(value / 1e6).toLocaleString("id-ID")} jt`;
+
+const formatPercent = (value: number, digits = 0) =>
+  `${(value * 100).toFixed(digits)}%`;
+
+function StrategyComparisonCard({
+  comparison,
+  recommendation,
+}: {
+  comparison?: StrategyComparisonRow[];
+  recommendation?: StrategyRecommendation | null;
+}) {
+  if (!comparison || comparison.length === 0) return null;
+
+  const bestMetrics = recommendation?.evidence?.metrics;
+
+  return (
+    <div className="pt-3 mt-3 border-t-2 border-[#09090b] space-y-3">
+      <div className="nb-mono text-[11px] font-bold uppercase text-[#09090b]/70">
+        Komparasi Strategi
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full border-2 border-[#09090b] text-xs">
+          <thead>
+            <tr className="bg-[#c4b5fd] text-[#09090b]">
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-left">
+                Skenario
+              </th>
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                Laba/bln
+              </th>
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                Margin
+              </th>
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-center">
+                Target
+              </th>
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                P(target)
+              </th>
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                P10–P90
+              </th>
+              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                Risiko
+              </th>
+              <th className="border-b-2 border-[#09090b] px-2 py-1.5 text-right">
+                Skor
+              </th>
+            </tr>
+          </thead>
+          <tbody className="nb-mono">
+            {comparison.map((row) => {
+              const isBest = row.scenario === recommendation?.scenario;
+              return (
+                <tr
+                  key={row.scenario}
+                  className={isBest ? "bg-[#00e59b]/40" : "bg-white"}
+                >
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 font-bold">
+                    {row.scenario} — {row.name}
+                    {isBest && (
+                      <span className="ml-2 inline-block border border-[#09090b] bg-[#ffe500] px-1 text-[9px] font-bold">
+                        Rekomendasi
+                      </span>
+                    )}
+                  </td>
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                    {formatIdrShort(row.avg_monthly_profit)}
+                  </td>
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                    {row.margin_pct.toFixed(2)}%
+                  </td>
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-center">
+                    {row.meets_target ? "Tercapai" : "Belum"}
+                  </td>
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                    {formatPercent(row.prob_meet_target)}
+                  </td>
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                    {formatIdrShort(row.p10)}–{formatIdrShort(row.p90)}
+                  </td>
+                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                    {formatPercent(row.risk_index)}
+                  </td>
+                  <td className="border-t-2 border-[#09090b] px-2 py-1.5 text-right font-bold">
+                    {row.score}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="nb-mono text-[10px] font-bold text-[#09090b]/50">
+        Sumber angka: engine analitik deterministik (berbasis data demo/sintetis,
+        bukan data bisnis asli).
+      </div>
+
+      {recommendation && (
+        <div className="nb-box-sm bg-[#ffe500] px-3.5 py-3">
+          <div className="nb-mono text-[11px] font-bold uppercase text-[#09090b]/70">
+            Rekomendasi Strategi Terbaik
+          </div>
+          <div className="text-sm font-bold text-[#09090b] mt-1">
+            Skenario {recommendation.scenario} — {recommendation.name}
+          </div>
+
+          {bestMetrics && (
+            <div className="text-xs font-medium text-[#09090b]/85 mt-1.5">
+              Peluang capai target{" "}
+              <strong>{formatPercent(bestMetrics.prob_meet_target)}</strong> •
+              Margin <strong>{bestMetrics.margin_pct.toFixed(2)}%</strong> •
+              Indeks risiko <strong>{formatPercent(bestMetrics.risk_index)}</strong>{" "}
+              • Skor kelayakan <strong>{bestMetrics.score}</strong>
+            </div>
+          )}
+
+          {recommendation.evidence?.risks &&
+            recommendation.evidence.risks.length > 0 && (
+              <div className="mt-2">
+                <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]/60">
+                  Risiko Utama
+                </div>
+                <ul className="mt-1 space-y-1">
+                  {recommendation.evidence.risks.map((risk, i) => (
+                    <li
+                      key={i}
+                      className="text-xs font-medium text-[#09090b]/85 flex items-start gap-2"
+                    >
+                      <span className="nb-mono font-bold text-[#2563eb] mt-0.5">
+                        ■
+                      </span>
+                      <span>
+                        {risk.risk}
+                        {typeof risk.score === "number" &&
+                          ` (skor ${risk.score}${risk.level ? `, ${risk.level}` : ""})`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+          {recommendation.limitations &&
+            recommendation.limitations.length > 0 && (
+              <div className="mt-2">
+                <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]/60">
+                  Keterbatasan
+                </div>
+                <ul className="mt-1 space-y-1">
+                  {recommendation.limitations.map((item, i) => (
+                    <li
+                      key={i}
+                      className="text-xs font-medium text-[#09090b]/85 flex items-start gap-2"
+                    >
+                      <span className="nb-mono font-bold text-[#09090b]/40 mt-0.5">
+                        –
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 const STARTER_PROMPTS = [
@@ -198,6 +402,8 @@ export default function AgentsPage() {
         traces?: ToolTraceItem[];
         agentIds?: string[];
         engine?: string;
+        comparison?: StrategyComparisonRow[];
+        recommendation?: StrategyRecommendation | null;
         error?: string;
       };
 
@@ -213,6 +419,8 @@ export default function AgentsPage() {
         traces: data.traces || [],
         agentIds: data.agentIds || [],
         engine: data.engine,
+        comparison: data.comparison || [],
+        recommendation: data.recommendation ?? null,
         timestamp: new Date().toLocaleTimeString("id-ID", {
           hour: "2-digit",
           minute: "2-digit",
@@ -476,6 +684,11 @@ export default function AgentsPage() {
 
                   <div className="nb-box-sm bg-white px-4 py-4">
                     <FormattedAgentText content={msg.text} />
+
+                    <StrategyComparisonCard
+                      comparison={msg.comparison}
+                      recommendation={msg.recommendation}
+                    />
 
                     {msg.engine !== "nexus-python-conversational" && (
                       <div className="pt-3 mt-3 border-t-2 border-[#09090b] flex flex-wrap items-center gap-3 text-xs">
