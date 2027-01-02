@@ -74,76 +74,73 @@ function StrategyComparisonCard({
   const bestMetrics = recommendation?.evidence?.metrics;
 
   return (
-    <div className="pt-3 mt-3 border-t-2 border-[#09090b] space-y-3">
-      <div className="nb-mono text-[11px] font-bold uppercase text-[#09090b]/70">
-        Komparasi Strategi
+    <div className="pt-4 mt-4 border-t border-[#E2E8F0] space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+          Komparasi Strategi
+        </span>
+        <span className="text-[11px] text-[#64748B]">
+          Engine analitik deterministik (data demo/sintetis)
+        </span>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-2 border-[#09090b] text-xs">
+      <div className="overflow-x-auto border border-[#E2E8F0] rounded-md">
+        <table className="w-full text-xs border-collapse">
           <thead>
-            <tr className="bg-[#c4b5fd] text-[#09090b]">
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-left">
-                Skenario
-              </th>
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
-                Laba/bln
-              </th>
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
-                Margin
-              </th>
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-center">
-                Target
-              </th>
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
-                P(target)
-              </th>
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
-                P10–P90
-              </th>
-              <th className="border-b-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
-                Risiko
-              </th>
-              <th className="border-b-2 border-[#09090b] px-2 py-1.5 text-right">
-                Skor
-              </th>
+            <tr className="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0]">
+              <th className="px-3 py-2 text-left font-medium">Skenario</th>
+              <th className="px-3 py-2 text-right font-medium">Laba/bln</th>
+              <th className="px-3 py-2 text-right font-medium">Margin</th>
+              <th className="px-3 py-2 text-center font-medium">Target</th>
+              <th className="px-3 py-2 text-right font-medium">P(target)</th>
+              <th className="px-3 py-2 text-right font-medium">P10–P90</th>
+              <th className="px-3 py-2 text-right font-medium">Risiko</th>
+              <th className="px-3 py-2 text-right font-medium">Skor</th>
             </tr>
           </thead>
-          <tbody className="nb-mono">
+          <tbody className="divide-y divide-[#E2E8F0] bi-tabular">
             {comparison.map((row) => {
               const isBest = row.scenario === recommendation?.scenario;
               return (
                 <tr
                   key={row.scenario}
-                  className={isBest ? "bg-[#00e59b]/40" : "bg-white"}
+                  className={isBest ? "bg-[#10B981]/[0.05]" : "bg-white"}
                 >
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 font-bold">
+                  <td className="px-3 py-2 font-medium text-[#0F172A]">
                     {row.scenario} — {row.name}
                     {isBest && (
-                      <span className="ml-2 inline-block border border-[#09090b] bg-[#ffe500] px-1 text-[9px] font-bold">
+                      <span className="ml-2 inline-block rounded bg-[#10B981]/15 text-[#047857] px-1.5 py-0.5 text-[10px] font-medium">
                         Rekomendasi
                       </span>
                     )}
                   </td>
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                  <td className="px-3 py-2 text-right text-[#0F172A]">
                     {formatIdrShort(row.avg_monthly_profit)}
                   </td>
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                  <td className="px-3 py-2 text-right text-[#0F172A]">
                     {row.margin_pct.toFixed(2)}%
                   </td>
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-center">
-                    {row.meets_target ? "Tercapai" : "Belum"}
+                  <td className="px-3 py-2 text-center">
+                    <span
+                      className={
+                        row.meets_target
+                          ? "text-[#10B981] font-medium"
+                          : "text-[#64748B]"
+                      }
+                    >
+                      {row.meets_target ? "Tercapai" : "Belum"}
+                    </span>
                   </td>
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                  <td className="px-3 py-2 text-right text-[#0F172A]">
                     {formatPercent(row.prob_meet_target)}
                   </td>
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                  <td className="px-3 py-2 text-right text-[#64748B]">
                     {formatIdrShort(row.p10)}–{formatIdrShort(row.p90)}
                   </td>
-                  <td className="border-t-2 border-r-2 border-[#09090b] px-2 py-1.5 text-right">
+                  <td className="px-3 py-2 text-right text-[#64748B]">
                     {formatPercent(row.risk_index)}
                   </td>
-                  <td className="border-t-2 border-[#09090b] px-2 py-1.5 text-right font-bold">
+                  <td className="px-3 py-2 text-right font-semibold text-[#0F172A]">
                     {row.score}
                   </td>
                 </tr>
@@ -153,45 +150,49 @@ function StrategyComparisonCard({
         </table>
       </div>
 
-      <div className="nb-mono text-[10px] font-bold text-[#09090b]/50">
-        Sumber angka: engine analitik deterministik (berbasis data demo/sintetis,
-        bukan data bisnis asli).
-      </div>
-
       {recommendation && (
-        <div className="nb-box-sm bg-[#ffe500] px-3.5 py-3">
-          <div className="nb-mono text-[11px] font-bold uppercase text-[#09090b]/70">
-            Rekomendasi Strategi Terbaik
+        <div className="rounded-md border border-[#10B981]/40 bg-white p-3.5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#047857]">
+              Rekomendasi Strategi Terbaik
+            </span>
+            {bestMetrics && (
+              <span className="text-xs font-semibold text-[#10B981] bi-tabular">
+                Skor {bestMetrics.score}
+              </span>
+            )}
           </div>
-          <div className="text-sm font-bold text-[#09090b] mt-1">
+          <div className="text-sm font-semibold text-[#0F172A]">
             Skenario {recommendation.scenario} — {recommendation.name}
           </div>
 
           {bestMetrics && (
-            <div className="text-xs font-medium text-[#09090b]/85 mt-1.5">
+            <div className="text-xs text-[#64748B] bi-tabular">
               Peluang capai target{" "}
-              <strong>{formatPercent(bestMetrics.prob_meet_target)}</strong> •
-              Margin <strong>{bestMetrics.margin_pct.toFixed(2)}%</strong> •
-              Indeks risiko <strong>{formatPercent(bestMetrics.risk_index)}</strong>{" "}
-              • Skor kelayakan <strong>{bestMetrics.score}</strong>
+              <strong className="text-[#0F172A]">
+                {formatPercent(bestMetrics.prob_meet_target)}
+              </strong>{" "}
+              • Margin{" "}
+              <strong className="text-[#0F172A]">
+                {bestMetrics.margin_pct.toFixed(2)}%
+              </strong>{" "}
+              • Indeks risiko{" "}
+              <strong className="text-[#0F172A]">
+                {formatPercent(bestMetrics.risk_index)}
+              </strong>
             </div>
           )}
 
           {recommendation.evidence?.risks &&
             recommendation.evidence.risks.length > 0 && (
-              <div className="mt-2">
-                <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]/60">
-                  Risiko Utama
+              <div className="pt-1">
+                <div className="text-[11px] font-medium text-[#64748B]">
+                  Risiko Utama:
                 </div>
-                <ul className="mt-1 space-y-1">
+                <ul className="mt-1 space-y-1 text-xs text-[#64748B]">
                   {recommendation.evidence.risks.map((risk, i) => (
-                    <li
-                      key={i}
-                      className="text-xs font-medium text-[#09090b]/85 flex items-start gap-2"
-                    >
-                      <span className="nb-mono font-bold text-[#2563eb] mt-0.5">
-                        ■
-                      </span>
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-[#F59E0B] mt-0.5">•</span>
                       <span>
                         {risk.risk}
                         {typeof risk.score === "number" &&
@@ -205,23 +206,8 @@ function StrategyComparisonCard({
 
           {recommendation.limitations &&
             recommendation.limitations.length > 0 && (
-              <div className="mt-2">
-                <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]/60">
-                  Keterbatasan
-                </div>
-                <ul className="mt-1 space-y-1">
-                  {recommendation.limitations.map((item, i) => (
-                    <li
-                      key={i}
-                      className="text-xs font-medium text-[#09090b]/85 flex items-start gap-2"
-                    >
-                      <span className="nb-mono font-bold text-[#09090b]/40 mt-0.5">
-                        –
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="pt-1 text-[11px] text-[#64748B]">
+                Keterbatasan: {recommendation.limitations.join(" • ")}
               </div>
             )}
         </div>
@@ -260,7 +246,7 @@ function FormattedAgentText({ content }: { content: string }) {
     return parts.map((part, i) => {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
-          <strong key={i} className="font-bold text-[#09090b]">
+          <strong key={i} className="font-semibold text-[#0F172A]">
             {part.slice(2, -2)}
           </strong>
         );
@@ -270,7 +256,7 @@ function FormattedAgentText({ content }: { content: string }) {
   };
 
   return (
-    <div className="space-y-2 text-sm font-medium text-[#09090b]/90 leading-relaxed">
+    <div className="space-y-2 text-sm text-[#0F172A]/85 leading-relaxed">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) return <div key={idx} className="h-1" />;
@@ -279,7 +265,7 @@ function FormattedAgentText({ content }: { content: string }) {
           return (
             <h4
               key={idx}
-              className="text-sm font-bold uppercase text-[#09090b] pt-2 first:pt-0"
+              className="text-sm font-semibold text-[#0F172A] pt-2 first:pt-0"
             >
               {trimmed.replace("### ", "")}
             </h4>
@@ -289,7 +275,7 @@ function FormattedAgentText({ content }: { content: string }) {
         if (trimmed.startsWith("- ")) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="nb-mono font-bold text-[#2563eb] mt-0.5">■</span>
+              <span className="text-[#2563EB] mt-0.5">•</span>
               <span>{renderInlineBold(trimmed.slice(2))}</span>
             </div>
           );
@@ -299,7 +285,7 @@ function FormattedAgentText({ content }: { content: string }) {
           return (
             <div
               key={idx}
-              className="border-l-[3px] border-[#09090b] pl-3 py-1.5 text-xs font-semibold text-[#09090b] bg-[#ffe500]/60"
+              className="border-l-2 border-[#2563EB] pl-3 py-1 text-xs text-[#0F172A] bg-[#2563EB]/[0.05] rounded-r"
             >
               {renderInlineBold(trimmed.slice(2))}
             </div>
@@ -419,7 +405,7 @@ export default function AgentsPage() {
         traces: data.traces || [],
         agentIds: data.agentIds || [],
         engine: data.engine,
-        comparison: data.comparison || [],
+        comparison: data.comparison,
         recommendation: data.recommendation ?? null,
         timestamp: new Date().toLocaleTimeString("id-ID", {
           hour: "2-digit",
@@ -460,29 +446,25 @@ export default function AgentsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      {/* Neo-Brutalist Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#E2E8F0]">
         <div>
-          <span className="nb-badge bg-[#00e59b] text-[#09090b] px-2.5 py-0.5 text-[11px]">
-            8 AI Agent &amp; Orkestrasi
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#09090b] mt-2 tracking-tight">
+          <div className="text-xs font-medium text-[#64748B]">
+            Workspace Multi-Agent
+          </div>
+          <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight mt-0.5">
             NEXUS AI Agent
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#09090b]/80 mt-0.5">
-            Tanya kondisi bisnis, jalankan simulasi, atau pilih agent secara
-            manual.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowGuide((v) => !v)}
-            className="nb-btn bg-[#ffe500] text-[#09090b] px-3.5 py-2 text-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-3.5 h-3.5 text-[#64748B]" />
             <span>{showGuide ? "Tutup Daftar Agent" : "Lihat 8 Agent"}</span>
           </button>
 
@@ -493,7 +475,7 @@ export default function AgentsPage() {
                 setMessages([]);
                 void fetch("/api/agent-chat", { method: "DELETE" });
               }}
-              className="nb-btn bg-white text-[#09090b] px-3.5 py-2 text-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-xs font-medium text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Chat Baru</span>
@@ -504,13 +486,13 @@ export default function AgentsPage() {
 
       {/* Collapsible Agent Directory */}
       {showGuide && (
-        <div className="nb-box-lg bg-white p-5 space-y-4">
-          <div className="flex items-center justify-between border-b-[3px] border-[#09090b] pb-3">
+        <div className="bi-card p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wide text-[#09090b]">
+              <h2 className="text-sm font-semibold text-[#0F172A]">
                 Daftar 8 Agent Spesialis NEXUS
               </h2>
-              <p className="text-xs font-medium text-[#09090b]/75 mt-0.5">
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Klik &ldquo;Pakai Contoh&rdquo; untuk langsung mengisi prompt ke
                 kotak chat.
               </p>
@@ -519,7 +501,7 @@ export default function AgentsPage() {
               type="button"
               aria-label="Tutup daftar agent"
               onClick={() => setShowGuide(false)}
-              className="p-1.5 border-2 border-[#09090b] bg-[#f4f0e4] text-[#09090b] hover:bg-[#ffe500]"
+              className="p-1.5 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -529,23 +511,23 @@ export default function AgentsPage() {
             {MULTI_AGENTS.map((agent) => (
               <div
                 key={agent.id}
-                className="nb-box-sm p-3.5 bg-[#fffdf5] flex flex-col justify-between gap-2.5"
+                className="rounded-md border border-[#E2E8F0] p-3.5 bg-[#F8FAFC] flex flex-col justify-between gap-2"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#09090b]">
+                    <span className="text-xs font-semibold text-[#0F172A]">
                       {agent.name}
                     </span>
-                    <span className="nb-badge bg-[#c4b5fd] text-[#09090b] px-1.5 py-0.5 text-[10px]">
+                    <span className="text-[11px] text-[#64748B]">
                       {agent.role}
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-[#09090b]/80 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                     {agent.bestFor}
                   </p>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-[#09090b]/25">
-                  <span className="nb-mono text-[10px] font-bold text-[#09090b]/65 truncate max-w-[180px]">
+                <div className="flex items-center justify-between pt-1.5 border-t border-[#E2E8F0]">
+                  <span className="font-mono text-[10px] text-[#64748B] truncate max-w-[190px]">
                     {agent.toolUsed}
                   </span>
                   <button
@@ -555,7 +537,7 @@ export default function AgentsPage() {
                       setPromptInput(agent.samplePrompt);
                       setShowGuide(false);
                     }}
-                    className="nb-mono text-xs font-bold text-[#2563eb] hover:bg-[#ffe500] hover:text-[#09090b] px-2 py-0.5 border border-transparent hover:border-[#09090b] shrink-0"
+                    className="text-xs font-medium text-[#2563EB] hover:underline shrink-0"
                   >
                     Pakai Contoh
                   </button>
@@ -566,50 +548,48 @@ export default function AgentsPage() {
         </div>
       )}
 
-      {/* Main Single-Column Chat Container */}
-      <div className="nb-box-lg bg-white flex flex-col min-h-[560px] max-h-[76vh]">
-        {/* Brutalist Status Strip */}
-        <div className="px-5 py-3 bg-[#09090b] text-white border-b-[3px] border-[#09090b] flex flex-wrap items-center justify-between gap-2 text-xs">
+      {/* Main Chat Surface */}
+      <div className="bi-card flex flex-col min-h-[560px] max-h-[75vh]">
+        {/* Top Status Bar */}
+        <div className="px-5 py-3 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
           <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-[#ffe500]" />
-            <span className="nb-mono font-bold uppercase text-[#ffe500]">
+            <Bot className="w-4 h-4 text-[#2563EB]" />
+            <span className="font-medium text-[#0F172A]">
               {mode === "auto"
                 ? "Otomatis Multi-Agent"
-                : `Mode Manual (${selectedAgentIds.length} agent dipilih)`}
+                : `Mode Manual (${selectedAgentIds.length} agent aktif)`}
             </span>
           </div>
-          <span className="nb-mono text-[11px] font-bold text-[#00e59b]">
-            TERHUBUNG: NEON DB &amp; LIVE NEWS
-          </span>
+          <span>Terhubung: Neon DB &amp; Live News</span>
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 bg-[#fffdf5]">
+        {/* Messages Stream */}
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
           {messages.length === 0 ? (
             <div className="max-w-2xl mx-auto py-8 space-y-6">
-              <div className="text-center space-y-2">
-                <h2 className="text-xl font-bold text-[#09090b]">
-                  Ada yang bisa dibantu analisis hari ini?
+              <div className="text-center space-y-1.5">
+                <h2 className="text-lg font-semibold text-[#0F172A]">
+                  Ada yang ingin dianalisis hari ini?
                 </h2>
-                <p className="text-xs sm:text-sm font-medium text-[#09090b]/75">
-                  Ketik pertanyaan bebas di bawah atau pilih salah satu topik
-                  cepat ini.
+                <p className="text-xs sm:text-sm text-[#64748B]">
+                  Ajukan pertanyaan strategis atau pilih salah satu skenario
+                  cepat di bawah ini.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {STARTER_PROMPTS.map((item) => (
                   <button
                     key={item.title}
                     type="button"
                     disabled={!permissions.canRunAgents}
                     onClick={() => void sendPrompt(item.prompt)}
-                    className="nb-card-interactive text-left p-4 bg-white hover:bg-[#ffe500] disabled:opacity-50"
+                    className="text-left p-4 rounded-md border border-[#E2E8F0] bg-white hover:border-[#2563EB]/50 hover:bg-[#F8FAFC] transition-colors disabled:opacity-50"
                   >
-                    <div className="text-xs font-bold uppercase text-[#09090b]">
+                    <div className="text-xs font-semibold text-[#0F172A]">
                       {item.title}
                     </div>
-                    <div className="text-xs font-medium text-[#09090b]/80 mt-1.5 line-clamp-2 leading-relaxed">
+                    <div className="text-xs text-[#64748B] mt-1 line-clamp-2 leading-relaxed">
                       {item.prompt}
                     </div>
                   </button>
@@ -621,9 +601,9 @@ export default function AgentsPage() {
               if (msg.sender === "user") {
                 return (
                   <div key={msg.id} className="flex justify-end">
-                    <div className="max-w-[80%] nb-box-sm bg-[#2563eb] text-white px-4 py-3 text-sm font-medium leading-relaxed">
+                    <div className="max-w-[80%] rounded-lg bg-[#0F172A] text-white px-4 py-2.5 text-sm leading-relaxed">
                       <div>{msg.text}</div>
-                      <div className="nb-mono text-[10px] font-bold text-[#ffe500] mt-1.5 text-right">
+                      <div className="text-[10px] text-[#94A3B8] mt-1 text-right">
                         {msg.timestamp}
                       </div>
                     </div>
@@ -635,46 +615,44 @@ export default function AgentsPage() {
 
               return (
                 <div key={msg.id} className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="nb-badge bg-[#ffe500] text-[#09090b] px-2 py-0.5 text-[10px]">
-                      NEXUS
-                    </span>
-                    <span className="nb-mono text-[11px] font-bold text-[#09090b]/70">
-                      {msg.timestamp}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                    <span className="font-semibold text-[#0F172A]">NEXUS</span>
+                    <span>•</span>
+                    <span>{msg.timestamp}</span>
                     {msg.traces && msg.traces.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => toggleTrace(msg.id)}
-                        className="nb-badge bg-white text-[#09090b] px-2 py-0.5 text-[10px] hover:bg-[#c4b5fd]"
-                      >
-                        <Wrench className="w-3 h-3" />
-                        <span>{msg.traces.length} proses agent</span>
-                        {tracesOpen ? (
-                          <ChevronUp className="w-3 h-3" />
-                        ) : (
-                          <ChevronDown className="w-3 h-3" />
-                        )}
-                      </button>
+                      <>
+                        <span>•</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleTrace(msg.id)}
+                          className="inline-flex items-center gap-1 text-[#2563EB] hover:underline font-medium"
+                        >
+                          <Wrench className="w-3 h-3" />
+                          <span>{msg.traces.length} proses agent</span>
+                          {tracesOpen ? (
+                            <ChevronUp className="w-3 h-3" />
+                          ) : (
+                            <ChevronDown className="w-3 h-3" />
+                          )}
+                        </button>
+                      </>
                     )}
                   </div>
 
                   {tracesOpen && msg.traces && msg.traces.length > 0 && (
-                    <div className="nb-box-sm bg-[#f4f0e4] divide-y-[2px] divide-[#09090b] overflow-hidden">
+                    <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] divide-y divide-[#E2E8F0] overflow-hidden">
                       {msg.traces.map((tr) => (
                         <div key={tr.agentId} className="p-3 text-xs space-y-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-[#09090b]">
+                            <span className="font-semibold text-[#0F172A]">
                               {tr.agentName}
                             </span>
-                            <span className="nb-mono text-[11px] font-bold text-[#2563eb]">
+                            <span className="font-mono text-[11px] text-[#64748B]">
                               {tr.toolName} • {tr.durationMs} ms
                             </span>
                           </div>
-                          <div className="font-medium text-[#09090b]/85">
-                            {tr.output}
-                          </div>
-                          <div className="nb-mono text-[10px] font-bold text-[#09090b]/60">
+                          <div className="text-[#0F172A]/80">{tr.output}</div>
+                          <div className="text-[11px] text-[#64748B]">
                             Sumber: {tr.dataSource}
                           </div>
                         </div>
@@ -682,29 +660,30 @@ export default function AgentsPage() {
                     </div>
                   )}
 
-                  <div className="nb-box-sm bg-white px-4 py-4">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-4">
                     <FormattedAgentText content={msg.text} />
 
-                    <StrategyComparisonCard
-                      comparison={msg.comparison}
-                      recommendation={msg.recommendation}
-                    />
-
                     {msg.engine !== "nexus-python-conversational" && (
-                      <div className="pt-3 mt-3 border-t-2 border-[#09090b] flex flex-wrap items-center gap-3 text-xs">
-                        <Link
-                          href="/simulations"
-                          className="nb-mono font-bold text-[#2563eb] hover:bg-[#ffe500] hover:text-[#09090b] px-2 py-0.5 border border-transparent hover:border-[#09090b]"
-                        >
-                          Buka Lab Simulasi →
-                        </Link>
-                        <Link
-                          href="/approvals"
-                          className="nb-mono font-bold text-[#09090b] hover:bg-[#00e59b] px-2 py-0.5 border border-transparent hover:border-[#09090b]"
-                        >
-                          Ajukan ke Persetujuan →
-                        </Link>
-                      </div>
+                      <>
+                        <StrategyComparisonCard
+                          comparison={msg.comparison}
+                          recommendation={msg.recommendation}
+                        />
+                        <div className="pt-3 mt-4 border-t border-[#E2E8F0] flex flex-wrap items-center gap-5 text-xs">
+                          <Link
+                            href="/simulations"
+                            className="font-medium text-[#2563EB] hover:underline"
+                          >
+                            Buka Lab Simulasi →
+                          </Link>
+                          <Link
+                            href="/approvals"
+                            className="font-medium text-[#0F172A] hover:underline"
+                          >
+                            Ajukan ke Persetujuan →
+                          </Link>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
@@ -713,8 +692,8 @@ export default function AgentsPage() {
           )}
 
           {isSending && (
-            <div className="nb-badge bg-[#ffe500] text-[#09090b] px-3 py-1.5 text-xs">
-              <span className="w-2.5 h-2.5 bg-[#09090b] nb-blink" />
+            <div className="text-xs text-[#64748B] flex items-center gap-2 py-2">
+              <span className="w-2 h-2 rounded-full bg-[#2563EB] bi-pulse" />
               <span>Sedang memproses dengan NEXUS Multi-Agent...</span>
             </div>
           )}
@@ -722,17 +701,17 @@ export default function AgentsPage() {
           <div ref={chatEndRef} />
         </div>
 
-        {/* Brutalist Composer */}
-        <div className="p-4 border-t-[3px] border-[#09090b] bg-[#f4f0e4] space-y-3">
+        {/* Composer */}
+        <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] rounded-b-lg space-y-3">
           {!permissions.canRunAgents && (
-            <div className="text-xs font-bold text-[#09090b] bg-[#ff6b9d] border-2 border-[#09090b] px-3 py-2">
+            <div className="text-xs text-[#B45309] bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-md px-3 py-2">
               Peran Anda ({permissions.role}) tidak memiliki izin menjalankan
               agent.
             </div>
           )}
 
           {mode === "custom" && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {MULTI_AGENTS.map((agent) => {
                 const checked = selectedAgentIds.includes(agent.id);
                 return (
@@ -740,8 +719,10 @@ export default function AgentsPage() {
                     key={agent.id}
                     type="button"
                     onClick={() => toggleAgent(agent.id)}
-                    className={`nb-tab px-2.5 py-1 text-xs font-bold ${
-                      checked ? "nb-tab-active" : "nb-tab-inactive"
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                      checked
+                        ? "bg-[#2563EB] text-white border-[#2563EB]"
+                        : "bg-white text-[#64748B] border-[#E2E8F0] hover:text-[#0F172A]"
                     }`}
                   >
                     {agent.name.replace(" Agent", "")}
@@ -751,7 +732,7 @@ export default function AgentsPage() {
             </div>
           )}
 
-          <div className="flex gap-2.5 items-end">
+          <div className="flex gap-2 items-end">
             <textarea
               rows={2}
               value={promptInput}
@@ -759,7 +740,7 @@ export default function AgentsPage() {
               onKeyDown={handleKeyDown}
               disabled={!permissions.canRunAgents || isSending}
               placeholder="Tulis pertanyaan atau instruksi Anda di sini..."
-              className="nb-input flex-1 px-4 py-2.5 text-sm font-medium resize-none"
+              className="flex-1 rounded-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 resize-none disabled:bg-[#F1F5F9]"
             />
             <button
               type="button"
@@ -768,21 +749,21 @@ export default function AgentsPage() {
                 !promptInput.trim() || isSending || !permissions.canRunAgents
               }
               aria-label="Kirim prompt"
-              className="nb-btn h-11 px-5 bg-[#2563eb] text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+              className="h-10 px-4 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-[#94A3B8] text-white text-sm font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors"
             >
               <Send className="w-4 h-4" />
               <span>Kirim</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#09090b]">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+            <div className="flex flex-wrap items-center gap-4">
               <select
                 aria-label="Mode AI Agent"
                 value={mode}
                 onChange={(e) => setMode(e.target.value as "auto" | "custom")}
                 disabled={!permissions.canRunAgents}
-                className="nb-input text-xs font-bold px-2.5 py-1 cursor-pointer"
+                className="text-xs font-medium bg-white border border-[#E2E8F0] rounded-md px-2.5 py-1 text-[#0F172A] focus:outline-none focus:border-[#2563EB] cursor-pointer"
               >
                 <option value="auto">Otomatis Multi-Agent</option>
                 <option value="custom">
@@ -790,30 +771,30 @@ export default function AgentsPage() {
                 </option>
               </select>
 
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#0F172A]">
                 <input
                   type="checkbox"
                   checked={noLayoffs}
                   onChange={(e) => setNoLayoffs(e.target.checked)}
                   disabled={!permissions.canRunAgents}
-                  className="w-4 h-4 accent-[#09090b]"
+                  className="w-3.5 h-3.5 accent-[#2563EB]"
                 />
                 <span>Tanpa PHK</span>
               </label>
 
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#0F172A]">
                 <input
                   type="checkbox"
                   checked={keepQuality}
                   onChange={(e) => setKeepQuality(e.target.checked)}
                   disabled={!permissions.canRunAgents}
-                  className="w-4 h-4 accent-[#09090b]"
+                  className="w-3.5 h-3.5 accent-[#2563EB]"
                 />
                 <span>Jaga Mutu</span>
               </label>
             </div>
 
-            <span className="nb-mono text-[11px] font-bold text-[#09090b]/70">
+            <span className="text-[11px] text-[#94A3B8]">
               Enter kirim • Shift+Enter baris baru
             </span>
           </div>

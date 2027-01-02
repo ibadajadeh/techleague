@@ -85,6 +85,8 @@ interface NexusContextType {
   executionTasks: ExecutionTask[];
   updateTaskProgress: (taskId: string, progress: number) => void;
   auditLogs: AuditEntry[];
+  apiError: string | null;
+  clearApiError: () => void;
 }
 
 const NexusContext = createContext<NexusContextType | null>(null);
@@ -127,6 +129,8 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
     return initial;
   });
   const [isRunningAgents, setIsRunningAgents] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const clearApiError = () => setApiError(null);
 
   const [selectedScenarioId, setSelectedScenarioIdState] = useState<"A" | "B" | "C">("C");
   const [businessRows, setBusinessRows] = useState<DataPreviewRow[]>(
@@ -220,14 +224,11 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
         if (data.user?.roleName && ROLE_PERMISSIONS[data.user.roleName]) {
           setRoleState(data.user.roleName);
         }
+        if (!data.user) return null;
+        return fetch("/api/state", { cache: "no-store" }).then((res) =>
+          res.ok ? res.json() : null
+        );
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setAuthLoading(false);
-      });
-
-    fetch("/api/state", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
       .then(
         (
           data: {
@@ -272,7 +273,10 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
           }
         }
       )
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
 
     return () => {
       active = false;
@@ -284,9 +288,12 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
-    await refreshState();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+      setApiError(null);
+    }
   };
 
   const permissions = ROLE_PERMISSIONS[role];
@@ -312,13 +319,39 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
     ]);
   };
 
+  const persistOrSync = async (
+    url: string,
+    init: RequestInit,
+    fallbackMsg: string
+  ) => {
+    try {
+      setApiError(null);
+      const res = await fetch(url, init);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setApiError(data.error || fallbackMsg);
+        await refreshState();
+        return false;
+      }
+      return true;
+    } catch {
+      setApiError(fallbackMsg);
+      await refreshState();
+      return false;
+    }
+  };
+
   const setSelectedScenarioId = (id: "A" | "B" | "C") => {
     setSelectedScenarioIdState(id);
-    void fetch("/api/scenario", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scenarioId: id }),
-    });
+    void persistOrSync(
+      "/api/scenario",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenarioId: id }),
+      },
+      "Gagal menyimpan pilihan skenario ke database."
+    );
   };
 
   const runAgentsSimulation = () => {
@@ -391,11 +424,17 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       `Mengunggah dan memvalidasi ${rows.length} baris data bisnis`,
       fileName
     );
-    void fetch("/api/data-rows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ rows, fileName }),
-    }).then(() => refreshState());
+    void persistOrSync(
+      "/api/data-rows",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows, fileName }),
+      },
+      "Gagal menyimpan data CSV ke database."
+    ).then((ok) => {
+      if (ok) void refreshState();
+    });
   };
 
   const submitApprovalDecision = (
@@ -417,15 +456,21 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
       setAgentStatuses((prev) => ({ ...prev, executor: "done" }));
     }
 
-    void fetch("/api/approvals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        decision,
-        notes,
-        scenarioId: selectedScenarioId,
-      }),
-    }).then(() => refreshState());
+    void persistOrSync(
+      "/api/approvals",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision,
+          notes,
+          scenarioId: selectedScenarioId,
+        }),
+      },
+      "Gagal menyimpan keputusan persetujuan ke database."
+    ).then((ok) => {
+      if (ok) void refreshState();
+    });
   };
 
   const resetApproval = () => {
@@ -433,15 +478,21 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
     setReviewerNotes("");
     setExecutionTasks(INITIAL_EXECUTION_TASKS);
     setAgentStatuses((prev) => ({ ...prev, executor: "waiting_approval" }));
-    void fetch("/api/approvals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        decision: "pending",
-        notes: "",
-        scenarioId: selectedScenarioId,
-      }),
-    }).then(() => refreshState());
+    void persistOrSync(
+      "/api/approvals",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision: "pending",
+          notes: "",
+          scenarioId: selectedScenarioId,
+        }),
+      },
+      "Gagal mengatur ulang status persetujuan."
+    ).then((ok) => {
+      if (ok) void refreshState();
+    });
   };
 
   const updateTaskProgress = (taskId: string, progress: number) => {
@@ -457,11 +508,15 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
-    void fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ progress: clamped }),
-    });
+    void persistOrSync(
+      `/api/tasks/${encodeURIComponent(taskId)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ progress: clamped }),
+      },
+      "Gagal memperbarui progres tugas di database."
+    );
   };
 
   const recordAgentChatRun = (agentIds: string[], promptText: string) => {
@@ -511,6 +566,8 @@ export function NexusProvider({ children }: { children: React.ReactNode }) {
         executionTasks,
         updateTaskProgress,
         auditLogs,
+        apiError,
+        clearApiError,
       }}
     >
       {children}

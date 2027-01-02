@@ -8,13 +8,12 @@ import {
   BarChart3,
   Bot,
   Check,
+  CheckCircle2,
   Database,
   FileSpreadsheet,
-  Layers,
   Lock,
   ShieldCheck,
   SlidersHorizontal,
-  X,
 } from "lucide-react";
 import { useNexus } from "@/context/NexusContext";
 import {
@@ -24,7 +23,6 @@ import {
   ROLE_PERMISSIONS,
   UserRole,
 } from "@/data/nexusData";
-import "./neobrutal.css";
 
 const PLATFORM_MODULES = [
   {
@@ -33,7 +31,6 @@ const PLATFORM_MODULES = [
     tag: "KPI & Lintas Departemen",
     desc: "Ringkasan pendapatan, struktur biaya, kesehatan departemen, serta status keputusan strategis.",
     icon: BarChart3,
-    accent: "bg-[#ffe500]",
   },
   {
     title: "Agent Control Center",
@@ -41,7 +38,6 @@ const PLATFORM_MODULES = [
     tag: "8 Agent & Orkestrasi",
     desc: "Pengajuan instruksi strategis dengan batasan kebijakan, log tool calling, dan temuan tiap agent.",
     icon: Bot,
-    accent: "bg-[#00e59b]",
   },
   {
     title: "Predictive & Simulation Lab",
@@ -49,7 +45,6 @@ const PLATFORM_MODULES = [
     tag: "Time-Series & What-If",
     desc: "Proyeksi 6 bulan dengan metrik error (MAPE 3,4%), perbandingan 3 skenario, dan slider What-If.",
     icon: SlidersHorizontal,
-    accent: "bg-[#ff6b9d]",
   },
   {
     title: "Business Data & Risk Center",
@@ -57,7 +52,6 @@ const PLATFORM_MODULES = [
     tag: "CSV & Matriks Risiko 5×5",
     desc: "Impor data lintas departemen, validasi otomatis, peta skor risiko, dan rencana mitigasi.",
     icon: FileSpreadsheet,
-    accent: "bg-[#c4b5fd]",
   },
   {
     title: "Decision Approval & Audit",
@@ -65,15 +59,13 @@ const PLATFORM_MODULES = [
     tag: "Human-in-the-Loop",
     desc: "Gerbang persetujuan berjenjang RBAC, pembuatan tugas departemen otomatis, dan audit trail.",
     icon: ShieldCheck,
-    accent: "bg-[#2563eb] text-white",
   },
   {
     title: "Neon PostgreSQL Schema",
     route: "/dashboard",
-    tag: "20 Tabel Relasional",
-    desc: "Arsitektur multi-tenant terisolasi siap disambungkan ke database Neon melalui environment variable.",
+    tag: "20+ Tabel Relasional",
+    desc: "Arsitektur multi-tenant terisolasi terhubung ke database Neon PostgreSQL.",
     icon: Database,
-    accent: "bg-[#ffe500]",
   },
 ];
 
@@ -93,32 +85,19 @@ const GOVERNANCE_POINTS = [
   {
     title: "Perhitungan Deterministik",
     desc: "Angka keuangan, margin, dan proyeksi dihitung oleh fungsi analitik teruji, bukan dikarang oleh LLM.",
-    accent: "bg-[#ffe500]",
   },
   {
     title: "Human-in-the-Loop Gate",
     desc: "AI tidak pernah menyetujui rekomendasinya sendiri. Tugas departemen baru dibuat setelah Direktur menyetujui.",
-    accent: "bg-[#00e59b]",
   },
   {
     title: "Isolasi Multi-Tenant & RBAC",
     desc: "Setiap organisasi terisolasi dengan organization_id dan pembatasan hak akses untuk 5 peran pengguna.",
-    accent: "bg-[#c4b5fd]",
   },
   {
     title: "Transparansi & Audit Trail",
     desc: "Setiap rekomendasi menampilkan sumber data, asumsi model, tingkat risiko, dan catatan aktivitas lengkap.",
-    accent: "bg-[#ff6b9d]",
   },
-];
-
-const TICKER_ITEMS = [
-  "8 AI AGENTS TERKOORDINASI",
-  "SIMULASI WHAT-IF 3 SKENARIO",
-  "MAPE PROYEKSI 3,4%",
-  "HUMAN-IN-THE-LOOP APPROVAL",
-  "5 PERAN RBAC ENTERPRISE",
-  "20 TABEL NEON POSTGRESQL",
 ];
 
 export default function HomePage() {
@@ -140,54 +119,52 @@ export default function HomePage() {
   const roleKeys = Object.keys(ROLE_PERMISSIONS) as UserRole[];
 
   return (
-    <div className="nb-root min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       {/* Top Navbar */}
-      <header className="bg-[#fffdf5] border-b-[3px] border-[#09090b] sticky top-0 z-30">
+      <header className="bg-white/95 backdrop-blur border-b border-[#E2E8F0] sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="flex items-center gap-2.5 font-bold text-[#09090b] tracking-tight"
+              className="flex items-center gap-2.5 text-[#0F172A] tracking-tight"
             >
               <Image
                 src="/nexus-icon.png"
                 alt="Logo NEXUS"
-                width={36}
-                height={36}
-                className="w-9 h-9 object-contain bg-[#f5f4f0] border-2 border-[#09090b] shadow-[3px_3px_0_#09090b]"
+                width={32}
+                height={32}
+                className="w-8 h-8 rounded-md object-contain border border-[#E2E8F0] bg-[#F8FAFC]"
                 priority
               />
-              <span className="text-lg font-bold tracking-tight uppercase">
-                NEXUS
-              </span>
+              <span className="text-base font-semibold">NEXUS</span>
             </Link>
-            <span className="hidden sm:inline-block nb-mono text-[11px] font-bold uppercase px-2.5 py-0.5 border-2 border-[#09090b] bg-[#ffe500] text-[#09090b] shadow-[2px_2px_0_#09090b]">
+            <span className="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]">
               Tech League 2026
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-bold uppercase tracking-wide text-[#09090b]">
+          <nav className="hidden md:flex items-center gap-7 text-sm text-[#64748B]">
             <a
               href="#masalah-solusi"
-              className="hover:underline decoration-[3px] underline-offset-4 decoration-[#2563eb]"
+              className="hover:text-[#0F172A] transition-colors"
             >
               Solusi
             </a>
             <a
               href="#arsitektur"
-              className="hover:underline decoration-[3px] underline-offset-4 decoration-[#2563eb]"
+              className="hover:text-[#0F172A] transition-colors"
             >
-              Arsitektur
+              Arsitektur Agent
             </a>
             <a
               href="#modul"
-              className="hover:underline decoration-[3px] underline-offset-4 decoration-[#2563eb]"
+              className="hover:text-[#0F172A] transition-colors"
             >
               Modul
             </a>
             <a
               href="#tata-kelola"
-              className="hover:underline decoration-[3px] underline-offset-4 decoration-[#2563eb]"
+              className="hover:text-[#0F172A] transition-colors"
             >
               Tata Kelola
             </a>
@@ -195,94 +172,77 @@ export default function HomePage() {
 
           <div className="flex items-center gap-3">
             <span
-              className="hidden sm:inline-flex items-center gap-2 nb-mono text-[11px] font-bold px-2.5 py-1 border-2 border-[#09090b] bg-white"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#64748B]"
               title={dbStatus.message}
             >
               <span
-                className={`w-2.5 h-2.5 border border-[#09090b] nb-blink ${
-                  dbStatus.connected ? "bg-[#00e59b]" : "bg-[#ffe500]"
+                className={`w-2 h-2 rounded-full ${
+                  dbStatus.connected ? "bg-[#10B981]" : "bg-[#94A3B8]"
                 }`}
               />
-              {dbStatus.connected ? "NEON LIVE" : "LOKAL"}
+              {dbStatus.connected ? "Neon Terhubung" : "Mode Demo"}
             </span>
             {!authLoading &&
               (isLoggedIn ? (
                 <>
-                  <span className="hidden lg:inline nb-mono text-xs font-bold text-[#09090b] px-2 py-1 bg-[#f4f0e4] border-2 border-[#09090b]">
+                  <span className="hidden md:inline text-xs font-medium text-[#64748B]">
                     {user?.fullName}
                   </span>
                   <Link
                     href="/dashboard"
-                    className="nb-btn bg-[#2563eb] text-white px-4 py-2 text-xs sm:text-sm"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-medium transition-colors"
                   >
                     Buka Workspace
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </>
               ) : (
                 <Link
                   href="/login"
-                  className="nb-btn bg-[#ffe500] text-[#09090b] px-4 py-2 text-xs sm:text-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-medium transition-colors"
                 >
                   Masuk
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               ))}
           </div>
         </div>
       </header>
 
-      {/* Neo-Brutalist Ticker Strip */}
-      <div className="nb-marquee-wrap bg-[#09090b] text-[#ffe500] border-b-[3px] border-[#09090b] py-2 overflow-hidden">
-        <div className="nb-marquee-track nb-mono text-xs font-bold uppercase tracking-wider">
-          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-            <span key={idx} className="inline-flex items-center gap-4 px-5">
-              <span>{item}</span>
-              <span className="text-[#00e59b]">■</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
       <main className="flex-1">
-        {/* Hero Section with Interactive Live Preview */}
-        <section className="nb-grid-bg border-b-[3px] border-[#09090b]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 nb-box-sm bg-[#00e59b] text-[#09090b] px-3 py-1.5 nb-mono text-xs font-bold uppercase tracking-wider">
-                <Layers className="w-4 h-4" />
-                <span>Strategic Decision Intelligence</span>
+        {/* Hero + Live Scenario Preview */}
+        <section className="bg-white border-b border-[#E2E8F0]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#2563EB] bg-[#2563EB]/[0.08] px-3 py-1 rounded-md">
+                <span>Strategic Decision Intelligence Platform</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#09090b] tracking-tight leading-[1.08]">
-                Dari Data Lintas Departemen ke{" "}
-                <span className="bg-[#ffe500] px-2 border-2 border-[#09090b] inline-block -rotate-1">
-                  Keputusan Strategis
-                </span>{" "}
-                yang Dapat Diaudit.
+              <h1 className="text-3xl sm:text-4xl font-semibold text-[#0F172A] tracking-tight leading-tight">
+                Dari Data Lintas Departemen ke Keputusan Strategis yang Dapat
+                Diaudit.
               </h1>
 
-              <p className="text-base text-[#09090b]/85 font-medium leading-relaxed bg-white/90 border-2 border-[#09090b] p-4 shadow-[4px_4px_0_#09090b]">
+              <p className="text-sm sm:text-base text-[#64748B] leading-relaxed">
                 NEXUS mengoordinasikan 8 AI agent spesialis, model analitik
                 prediktif, dan simulasi skenario What-If untuk membantu direktur
                 serta manajer mengambil keputusan cepat—dengan kendali penuh
                 tetap di tangan manusia.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 {isLoggedIn ? (
                   <>
                     <Link
                       href="/dashboard"
-                      className="nb-btn bg-[#2563eb] text-white px-6 py-3 text-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors"
                     >
                       Buka Dashboard
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                     <Link
                       href="/agents"
-                      className="nb-btn bg-white text-[#09090b] px-6 py-3 text-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
                     >
                       Orkestrasi Agent
                     </Link>
@@ -291,14 +251,14 @@ export default function HomePage() {
                   <>
                     <Link
                       href="/login"
-                      className="nb-btn bg-[#2563eb] text-white px-6 py-3 text-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors"
                     >
                       Masuk untuk Memulai
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                     <a
                       href="#modul"
-                      className="nb-btn bg-white text-[#09090b] px-6 py-3 text-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
                     >
                       Lihat Fitur Platform
                     </a>
@@ -306,65 +266,56 @@ export default function HomePage() {
                 )}
               </div>
 
-              <div className="pt-2 grid grid-cols-3 gap-3 text-xs">
-                <div className="nb-box-sm bg-[#ffe500] p-3">
-                  <div className="text-lg font-bold text-[#09090b] tabular-nums nb-mono">
-                    8 AGENT
+              <div className="pt-5 border-t border-[#E2E8F0] grid grid-cols-3 gap-4 text-xs">
+                <div>
+                  <div className="text-base font-semibold text-[#0F172A] bi-tabular">
+                    8 Agent
                   </div>
-                  <div className="text-[#09090b] font-semibold mt-0.5">
+                  <div className="text-[#64748B] mt-0.5">
                     Analisis lintas divisi
                   </div>
                 </div>
-                <div className="nb-box-sm bg-[#00e59b] p-3">
-                  <div className="text-lg font-bold text-[#09090b] tabular-nums nb-mono">
-                    3 SKENARIO
+                <div>
+                  <div className="text-base font-semibold text-[#0F172A] bi-tabular">
+                    3 Skenario
                   </div>
-                  <div className="text-[#09090b] font-semibold mt-0.5">
+                  <div className="text-[#64748B] mt-0.5">
                     Komparasi transparan
                   </div>
                 </div>
-                <div className="nb-box-sm bg-[#c4b5fd] p-3">
-                  <div className="text-lg font-bold text-[#09090b] tabular-nums nb-mono">
-                    100% AUDIT
+                <div>
+                  <div className="text-base font-semibold text-[#0F172A] bi-tabular">
+                    100% Audit
                   </div>
-                  <div className="text-[#09090b] font-semibold mt-0.5">
+                  <div className="text-[#64748B] mt-0.5">
                     Persetujuan berjenjang
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right: Live Interactive Preview Widget */}
+            {/* Interactive Scenario Preview */}
             <div className="lg:col-span-6">
-              <div className="nb-box-lg bg-white overflow-hidden">
-                {/* Brutalist Window Title Bar */}
-                <div className="bg-[#09090b] text-white px-4 py-3 flex items-center justify-between gap-2 border-b-[3px] border-[#09090b]">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-[#ff6b9d] border border-white inline-block" />
-                    <span className="w-3 h-3 bg-[#ffe500] border border-white inline-block" />
-                    <span className="w-3 h-3 bg-[#00e59b] border border-white inline-block" />
-                    <span className="nb-mono text-[11px] font-bold uppercase tracking-wider ml-2 text-[#ffe500]">
-                      PRATINJAU STUDI KASUS MVP
-                    </span>
+              <div className="bi-card-elevated p-5 space-y-4 bg-[#F8FAFC]">
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+                  <div>
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
+                      Pratinjau Studi Kasus MVP
+                    </div>
+                    <div className="text-sm font-semibold text-[#0F172A] mt-0.5">
+                      Optimasi Margin Manufaktur +10% (6 Bulan)
+                    </div>
                   </div>
-                  <span className="nb-mono text-[11px] font-bold px-2 py-0.5 bg-[#00e59b] text-[#09090b] border border-white">
-                    0 PHK • MUTU TETAP
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded bg-[#10B981]/10 text-[#047857]">
+                    <ShieldCheck className="w-3.5 h-3.5" />0 PHK • Mutu Tetap
                   </span>
                 </div>
 
-                <div className="p-5 space-y-5 bg-[#fffdf5]">
-                  <div>
-                    <h2 className="text-base sm:text-lg font-bold text-[#09090b]">
-                      Optimasi Margin Manufaktur +10% (6 Bulan)
-                    </h2>
-                    <p className="text-xs font-medium text-[#09090b]/75 mt-1">
-                      Klik skenario di bawah untuk membandingkan hasil simulasi
-                      secara langsung:
-                    </p>
+                <div>
+                  <div className="text-xs text-[#64748B] mb-2">
+                    Pilih skenario untuk membandingkan hasil:
                   </div>
-
-                  {/* Interactive Scenario Selector */}
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-3 gap-2">
                     {DEFAULT_SCENARIOS.map((sc) => {
                       const active = sc.id === previewScenarioId;
                       return (
@@ -372,73 +323,86 @@ export default function HomePage() {
                           key={sc.id}
                           type="button"
                           onClick={() => setPreviewScenarioId(sc.id)}
-                          className={`nb-tab px-3 py-2.5 text-left ${
-                            active ? "nb-tab-active" : "nb-tab-inactive"
+                          className={`px-3 py-2 rounded-md border text-left transition-colors ${
+                            active
+                              ? "bg-[#2563EB] text-white border-[#2563EB]"
+                              : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#CBD5E1]"
                           }`}
                         >
-                          <div className="nb-mono text-xs font-bold uppercase">
-                            {sc.code}
-                          </div>
-                          <div className="text-[11px] font-semibold truncate mt-0.5">
-                            {sc.recommended ? "★ Disarankan" : sc.riskLevel}
+                          <div className="text-xs font-semibold">{sc.code}</div>
+                          <div
+                            className={`text-[11px] truncate mt-0.5 ${
+                              active ? "text-white/80" : "text-[#64748B]"
+                            }`}
+                          >
+                            {sc.recommended ? "Disarankan" : sc.riskLevel}
                           </div>
                         </button>
                       );
                     })}
                   </div>
+                </div>
 
-                  {/* Dynamic Preview Numbers */}
-                  <div className="nb-box-sm bg-white p-4 space-y-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-sm sm:text-base font-bold text-[#09090b]">
-                          {previewScenario.name}
-                        </div>
-                        <p className="text-xs text-[#09090b]/80 font-medium mt-1 leading-relaxed">
-                          {previewScenario.summary}
-                        </p>
+                <div
+                  className={`bg-white rounded-md border p-4 space-y-3 ${
+                    previewScenario.id === "C"
+                      ? "border-[#10B981]/45"
+                      : "border-[#E2E8F0]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-sm font-semibold text-[#0F172A]">
+                        {previewScenario.name}
+                      </div>
+                      {previewScenario.recommended && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#047857] bg-[#10B981]/10 px-2 py-0.5 rounded">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Rekomendasi
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                      {previewScenario.summary}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#E2E8F0]">
+                    <div>
+                      <div className="text-[11px] text-[#64748B]">
+                        Pendapatan
+                      </div>
+                      <div className="text-sm font-semibold text-[#2563EB] bi-tabular mt-0.5">
+                        {formatRupiahJuta(previewScenario.revenueJuta)}
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-3 gap-2.5 pt-3 border-t-2 border-[#09090b]">
-                      <div className="bg-[#f4f0e4] border-2 border-[#09090b] p-2.5">
-                        <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]/70">
-                          Pendapatan
-                        </div>
-                        <div className="nb-mono text-sm font-bold text-[#09090b] tabular-nums mt-1">
-                          {formatRupiahJuta(previewScenario.revenueJuta)}
-                        </div>
-                      </div>
-                      <div className="bg-[#f4f0e4] border-2 border-[#09090b] p-2.5">
-                        <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]/70">
-                          Biaya
-                        </div>
-                        <div className="nb-mono text-sm font-bold text-[#09090b] tabular-nums mt-1">
-                          {formatRupiahJuta(previewScenario.opexJuta)}
-                        </div>
-                      </div>
-                      <div className="bg-[#00e59b] border-2 border-[#09090b] p-2.5">
-                        <div className="nb-mono text-[10px] font-bold uppercase text-[#09090b]">
-                          Proyeksi Laba
-                        </div>
-                        <div className="nb-mono text-sm font-bold text-[#09090b] tabular-nums mt-1">
-                          {formatRupiahJuta(previewScenario.profitJuta)} (+
-                          {previewScenario.marginGainPercent}%)
-                        </div>
+                    <div>
+                      <div className="text-[11px] text-[#64748B]">Biaya</div>
+                      <div className="text-sm font-semibold text-[#D97706] bi-tabular mt-0.5">
+                        {formatRupiahJuta(previewScenario.opexJuta)}
                       </div>
                     </div>
-
-                    <div className="pt-3 border-t-2 border-[#09090b] flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="nb-mono font-bold text-[#09090b]/80">
-                        Baseline: Rp 500 Jt → Target: Rp 550 Jt+
-                      </span>
-                      <Link
-                        href={protectedHref("/simulations")}
-                        className="nb-mono font-bold text-[#2563eb] hover:bg-[#ffe500] hover:text-[#09090b] px-2 py-1 border-2 border-transparent hover:border-[#09090b] transition-colors"
-                      >
-                        {isLoggedIn ? "Buka Lab →" : "Masuk untuk Buka Lab →"}
-                      </Link>
+                    <div>
+                      <div className="text-[11px] text-[#64748B]">
+                        Proyeksi Laba
+                      </div>
+                      <div className="text-sm font-semibold text-[#10B981] bi-tabular mt-0.5">
+                        {formatRupiahJuta(previewScenario.profitJuta)} (+
+                        {previewScenario.marginGainPercent}%)
+                      </div>
                     </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+                    <span className="text-[#64748B]">
+                      Baseline: Rp 500 Jt → Target: Rp 550 Jt+
+                    </span>
+                    <Link
+                      href={protectedHref("/simulations")}
+                      className="font-medium text-[#2563EB] hover:underline"
+                    >
+                      {isLoggedIn ? "Buka Lab →" : "Masuk untuk Buka Lab →"}
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -449,136 +413,112 @@ export default function HomePage() {
         {/* Masalah vs Solusi */}
         <section
           id="masalah-solusi"
-          className="nb-dot-bg border-b-[3px] border-[#09090b]"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-14"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-            <div className="mb-8">
-              <span className="nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#ff6b9d] text-[#09090b] border-2 border-[#09090b] shadow-[3px_3px_0_#09090b]">
-                MASALAH VS SOLUSI
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#09090b] mt-3">
-                Mengapa Perusahaan Membutuhkan NEXUS?
-              </h2>
-              <p className="text-sm sm:text-base text-[#09090b]/80 font-medium mt-1">
-                Menjawab keterlambatan analisis lintas departemen dan risiko
-                keputusan yang tidak terdokumentasi.
-              </p>
+          <div className="mb-8">
+            <h2 className="text-xl font-semibold text-[#0F172A]">
+              Mengapa Perusahaan Membutuhkan NEXUS?
+            </h2>
+            <p className="text-sm text-[#64748B] mt-1">
+              Menjawab keterlambatan analisis lintas departemen dan risiko
+              keputusan yang tidak terdokumentasi.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bi-card p-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                Kondisi Saat Ini (Manual)
+              </div>
+              <h3 className="text-base font-semibold text-[#0F172A] mt-1">
+                Data Terpisah &amp; Tindak Lanjut Putus
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#64748B]">
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[#94A3B8] font-semibold">—</span>
+                  <span>
+                    Data keuangan, penjualan, produksi, dan SDM tersimpan
+                    terpisah sehingga penggabungan memakan waktu lama.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[#94A3B8] font-semibold">—</span>
+                  <span>
+                    Hubungan sebab-akibat antar-departemen sulit terlihat saat
+                    menyusun strategi baru.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[#94A3B8] font-semibold">—</span>
+                  <span>
+                    Risiko keputusan tidak dihitung sistematis dan eksekusi
+                    sering tidak terpantau dalam satu alur.
+                  </span>
+                </li>
+              </ul>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="nb-box-lg bg-white p-6">
-                <div className="inline-block nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#ff6b9d] text-[#09090b] border-2 border-[#09090b]">
-                  Kondisi Saat Ini (Manual)
-                </div>
-                <h3 className="text-lg font-bold text-[#09090b] mt-3">
-                  Data Terpisah & Tindak Lanjut Putus
-                </h3>
-                <ul className="mt-4 space-y-3 text-sm font-medium text-[#09090b]/85">
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-[#f4f0e4] border-2 border-[#09090b] flex items-center justify-center shrink-0 mt-0.5">
-                      <X className="w-3.5 h-3.5 text-[#09090b]" />
-                    </span>
-                    <span>
-                      Data keuangan, penjualan, produksi, dan SDM tersimpan
-                      terpisah sehingga penggabungan memakan waktu lama.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-[#f4f0e4] border-2 border-[#09090b] flex items-center justify-center shrink-0 mt-0.5">
-                      <X className="w-3.5 h-3.5 text-[#09090b]" />
-                    </span>
-                    <span>
-                      Hubungan sebab-akibat antar-departemen sulit terlihat saat
-                      menyusun strategi baru.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-[#f4f0e4] border-2 border-[#09090b] flex items-center justify-center shrink-0 mt-0.5">
-                      <X className="w-3.5 h-3.5 text-[#09090b]" />
-                    </span>
-                    <span>
-                      Risiko keputusan tidak dihitung sistematis dan eksekusi
-                      sering tidak terpantau dalam satu alur.
-                    </span>
-                  </li>
-                </ul>
+            <div className="bi-card p-6 border-[#2563EB]/40">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                Pendekatan NEXUS
               </div>
-
-              <div className="nb-box-lg bg-[#00e59b] p-6">
-                <div className="inline-block nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#ffe500] text-[#09090b] border-2 border-[#09090b]">
-                  Pendekatan NEXUS
-                </div>
-                <h3 className="text-lg font-bold text-[#09090b] mt-3">
-                  Satu Alur Terpadu dari Data hingga Eksekusi
-                </h3>
-                <ul className="mt-4 space-y-3 text-sm font-semibold text-[#09090b]">
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-white border-2 border-[#09090b] flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-4 h-4 text-[#09090b] stroke-[3]" />
-                    </span>
-                    <span>
-                      Validasi CSV & integrasi metrik bisnis lintas departemen
-                      dalam satu sumber kebenaran.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-white border-2 border-[#09090b] flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-4 h-4 text-[#09090b] stroke-[3]" />
-                    </span>
-                    <span>
-                      Analisis paralel 5 agent spesialis + simulasi skenario
-                      dengan asumsi dan metrik error terbuka.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 bg-white border-2 border-[#09090b] flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-4 h-4 text-[#09090b] stroke-[3]" />
-                    </span>
-                    <span>
-                      Gerbang persetujuan manusia yang otomatis memicu tugas
-                      departemen dan audit log lengkap.
-                    </span>
-                  </li>
-                </ul>
-              </div>
+              <h3 className="text-base font-semibold text-[#0F172A] mt-1">
+                Satu Alur Terpadu dari Data hingga Eksekusi
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#0F172A]">
+                <li className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                  <span>
+                    Validasi CSV &amp; integrasi metrik bisnis lintas departemen
+                    dalam satu sumber kebenaran.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                  <span>
+                    Analisis paralel agent spesialis + simulasi skenario dengan
+                    asumsi dan metrik error terbuka.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                  <span>
+                    Gerbang persetujuan manusia yang otomatis memicu tugas
+                    departemen dan audit log lengkap.
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
 
-        {/* Interactive Multi-Agent Architecture Explorer */}
+        {/* Multi-Agent Architecture Explorer */}
         <section
           id="arsitektur"
-          className="bg-[#fffdf5] border-b-[3px] border-[#09090b]"
+          className="bg-white border-y border-[#E2E8F0]"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-8">
             <div>
-              <span className="nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#c4b5fd] text-[#09090b] border-2 border-[#09090b] shadow-[3px_3px_0_#09090b]">
-                ORKESTRASI MULTI-AGENT
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#09090b] mt-3">
-                Arsitektur Multi-Agent & Alur End-to-End
+              <h2 className="text-xl font-semibold text-[#0F172A]">
+                Arsitektur Multi-Agent &amp; Alur End-to-End
               </h2>
-              <p className="text-sm sm:text-base text-[#09090b]/80 font-medium mt-1">
+              <p className="text-sm text-[#64748B] mt-1">
                 Setiap agent memiliki peran, batasan kewenangan, dan tool
                 analitik spesifik yang dikoordinasikan oleh Orchestrator.
               </p>
             </div>
 
-            {/* 9-Step End-to-End Flow */}
-            <div className="flex flex-wrap gap-2.5">
-              {PIPELINE_STEPS.map((step, idx) => (
+            <div className="flex flex-wrap gap-2">
+              {PIPELINE_STEPS.map((step) => (
                 <span
                   key={step}
-                  className={`nb-mono text-xs font-bold px-3 py-1.5 border-2 border-[#09090b] shadow-[3px_3px_0_#09090b] ${
-                    idx === 6 ? "bg-[#ffe500]" : "bg-white"
-                  } text-[#09090b]`}
+                  className="text-xs font-medium px-3 py-1.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]"
                 >
                   {step}
                 </span>
               ))}
             </div>
 
-            {/* Interactive 8-Agent Inspector */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-5 grid grid-cols-2 gap-2.5">
                 {MULTI_AGENTS.map((agent) => {
@@ -588,14 +528,20 @@ export default function HomePage() {
                       key={agent.id}
                       type="button"
                       onClick={() => setActiveAgentId(agent.id)}
-                      className={`nb-tab p-3 text-left ${
-                        selected ? "nb-tab-active" : "nb-tab-inactive"
+                      className={`p-3 rounded-md border text-left transition-colors ${
+                        selected
+                          ? "bg-[#2563EB] text-white border-[#2563EB]"
+                          : "bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#CBD5E1]"
                       }`}
                     >
-                      <div className="text-xs font-bold truncate">
+                      <div className="text-xs font-semibold truncate">
                         {agent.name}
                       </div>
-                      <div className="nb-mono text-[11px] font-bold opacity-75 truncate mt-0.5">
+                      <div
+                        className={`text-[11px] truncate mt-0.5 ${
+                          selected ? "text-white/80" : "text-[#64748B]"
+                        }`}
+                      >
                         {agent.role}
                       </div>
                     </button>
@@ -603,46 +549,46 @@ export default function HomePage() {
                 })}
               </div>
 
-              <div className="lg:col-span-7 nb-box-lg bg-white p-6 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-[3px] border-[#09090b] pb-4">
+              <div className="lg:col-span-7 bi-card p-6 bg-[#F8FAFC] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                   <div>
-                    <div className="nb-mono text-xs font-bold uppercase text-[#2563eb]">
+                    <div className="text-xs text-[#64748B]">
                       {activeAgent.role}
                     </div>
-                    <h3 className="text-xl font-bold text-[#09090b] mt-0.5">
+                    <h3 className="text-lg font-semibold text-[#0F172A]">
                       {activeAgent.name}
                     </h3>
                   </div>
-                  <span className="nb-mono text-xs font-bold bg-[#c4b5fd] border-2 border-[#09090b] px-3 py-1 shadow-[2px_2px_0_#09090b] text-[#09090b] self-start sm:self-center">
+                  <span className="text-xs font-mono bg-white border border-[#E2E8F0] px-2.5 py-1 rounded text-[#0F172A] self-start sm:self-center">
                     {activeAgent.toolUsed}
                   </span>
                 </div>
 
-                <p className="text-sm font-medium text-[#09090b]/90 leading-relaxed">
+                <p className="text-sm text-[#64748B] leading-relaxed">
                   {activeAgent.description}
                 </p>
 
-                <div className="bg-[#f4f0e4] border-2 border-[#09090b] p-4 space-y-2">
-                  <div className="nb-mono text-xs font-bold uppercase text-[#09090b]">
+                <div className="bg-white border border-[#E2E8F0] rounded-md p-4 space-y-2">
+                  <div className="text-xs font-semibold text-[#0F172A]">
                     Contoh Keluaran pada Studi Kasus MVP:
                   </div>
-                  <p className="text-xs sm:text-sm font-medium text-[#09090b]/90 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
                     {activeAgent.sampleOutput}
                   </p>
-                  <div className="nb-mono text-[11px] font-bold text-[#09090b]/70 pt-2 border-t border-[#09090b]/30">
-                    Sumber: {activeAgent.evidenceSource} • Durasi:{" "}
+                  <div className="text-[11px] text-[#94A3B8] pt-1">
+                    Sumber data: {activeAgent.evidenceSource} • Waktu eksekusi:{" "}
                     {activeAgent.durationLabel}
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-1">
+                <div className="flex justify-end">
                   <Link
                     href={protectedHref("/agents")}
-                    className="nb-btn bg-[#ffe500] text-[#09090b] px-4 py-2 text-xs"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB] hover:underline"
                   >
                     {isLoggedIn
-                      ? "Jalankan Agent di Control Center"
-                      : "Masuk untuk Jalankan Agent"}
+                      ? "Jalankan seluruh agent di Agent Control Center"
+                      : "Masuk untuk menjalankan agent"}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -654,83 +600,75 @@ export default function HomePage() {
         {/* Platform Modules */}
         <section
           id="modul"
-          className="nb-grid-bg border-b-[3px] border-[#09090b]"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-6"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-8">
-            <div>
-              <span className="nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#ffe500] text-[#09090b] border-2 border-[#09090b] shadow-[3px_3px_0_#09090b]">
-                MODUL WORKSPACE
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#09090b] mt-3">
-                Modul Utama Platform
-              </h2>
-              <p className="text-sm sm:text-base text-[#09090b]/80 font-medium mt-1">
-                Seluruh modul terhubung dalam workspace bersidebar untuk
-                demonstrasi alur kerja end-to-end.
-              </p>
-            </div>
+          <div>
+            <h2 className="text-xl font-semibold text-[#0F172A]">
+              Modul Utama Platform
+            </h2>
+            <p className="text-sm text-[#64748B] mt-1">
+              Seluruh modul terhubung dalam workspace bersidebar untuk
+              demonstrasi alur kerja end-to-end.
+            </p>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {PLATFORM_MODULES.map((mod) => {
-                const Icon = mod.icon;
-                return (
-                  <Link
-                    key={mod.title}
-                    href={protectedHref(mod.route)}
-                    className="nb-card-interactive bg-white p-5 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <span
-                          className={`w-10 h-10 border-2 border-[#09090b] shadow-[2px_2px_0_#09090b] flex items-center justify-center ${mod.accent}`}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </span>
-                        <span className="nb-mono text-[11px] font-bold px-2 py-0.5 bg-[#f4f0e4] border-2 border-[#09090b]">
-                          {mod.tag}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-bold text-[#09090b]">
-                        {mod.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm font-medium text-[#09090b]/80 mt-2 leading-relaxed">
-                        {mod.desc}
-                      </p>
-                    </div>
-                    <div className="nb-mono text-xs font-bold uppercase text-[#2563eb] mt-5 pt-3 border-t-2 border-[#09090b] flex items-center justify-between">
-                      <span>
-                        {isLoggedIn ? "Buka modul" : "Masuk untuk akses"}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PLATFORM_MODULES.map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <Link
+                  key={mod.title}
+                  href={protectedHref(mod.route)}
+                  className="bi-card p-5 hover:border-[#2563EB]/50 transition-colors flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <Icon className="w-4 h-4 text-[#2563EB]" />
+                      <span className="text-[11px] text-[#64748B]">
+                        {mod.tag}
                       </span>
-                      <ArrowRight className="w-4 h-4" />
                     </div>
-                  </Link>
-                );
-              })}
-            </div>
+                    <h3 className="text-sm font-semibold text-[#0F172A]">
+                      {mod.title}
+                    </h3>
+                    <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                      {mod.desc}
+                    </p>
+                  </div>
+                  <div className="text-xs font-medium text-[#2563EB] mt-4 flex items-center gap-1">
+                    {isLoggedIn ? "Buka modul" : "Masuk untuk akses"}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
         {/* Governance & Roles */}
-        <section id="tata-kelola" className="bg-[#f4f0e4]">
+        <section
+          id="tata-kelola"
+          className="bg-white border-t border-[#E2E8F0]"
+        >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#09090b] text-[#ffe500] border-2 border-[#09090b]">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Keamanan & Tata Kelola</span>
+            <div className="lg:col-span-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#64748B]">
+                <Lock className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span>Keamanan &amp; Tata Kelola</span>
               </div>
-              <h2 className="text-2xl font-bold text-[#09090b]">
+              <h2 className="text-xl font-semibold text-[#0F172A]">
                 Dirancang untuk Kebutuhan Enterprise
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 {GOVERNANCE_POINTS.map((pt) => (
-                  <div key={pt.title} className="nb-box-sm bg-white p-4">
-                    <div
-                      className={`w-6 h-2 border border-[#09090b] mb-2.5 ${pt.accent}`}
-                    />
-                    <h3 className="text-sm font-bold text-[#09090b]">
+                  <div
+                    key={pt.title}
+                    className="border border-[#E2E8F0] rounded-md p-4 bg-[#F8FAFC]"
+                  >
+                    <h3 className="text-sm font-semibold text-[#0F172A]">
                       {pt.title}
                     </h3>
-                    <p className="text-xs font-medium text-[#09090b]/80 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
                       {pt.desc}
                     </p>
                   </div>
@@ -738,25 +676,22 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 space-y-5">
-              <div className="inline-block nb-mono text-xs font-bold uppercase px-2.5 py-1 bg-[#ffe500] text-[#09090b] border-2 border-[#09090b]">
+            <div className="lg:col-span-6 space-y-4">
+              <div className="text-xs font-medium text-[#64748B]">
                 5 Peran Pengguna (RBAC)
               </div>
-              <h2 className="text-2xl font-bold text-[#09090b]">
+              <h2 className="text-xl font-semibold text-[#0F172A]">
                 Kewenangan Sesuai Struktur Perusahaan
               </h2>
-              <div className="nb-box-lg bg-white divide-y-[2.5px] divide-[#09090b]">
+              <div className="border border-[#E2E8F0] rounded-md divide-y divide-[#E2E8F0] bg-white">
                 {roleKeys.map((key) => {
                   const info = ROLE_PERMISSIONS[key];
                   return (
-                    <div
-                      key={key}
-                      className="p-4 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4"
-                    >
-                      <span className="nb-mono text-xs font-bold uppercase bg-[#f4f0e4] border-2 border-[#09090b] px-2.5 py-1 w-fit sm:w-40 shrink-0 text-[#09090b]">
+                    <div key={key} className="p-3.5 flex items-start gap-4">
+                      <span className="text-xs font-semibold text-[#0F172A] w-36 shrink-0 pt-0.5">
                         {info.role}
                       </span>
-                      <span className="text-xs sm:text-sm font-medium text-[#09090b]/85 leading-relaxed">
+                      <span className="text-xs text-[#64748B] leading-relaxed">
                         {info.description}
                       </span>
                     </div>
@@ -768,31 +703,29 @@ export default function HomePage() {
         </section>
 
         {/* Bottom CTA */}
-        <section className="nb-dark-band bg-[#09090b] text-white border-t-[3px] border-[#09090b]">
-          <div className="nb-stripes-yellow h-3 border-b-[3px] border-[#09090b]" />
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <section className="bg-[#0F172A] text-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white">
+              <h2 className="text-lg sm:text-xl font-semibold">
                 Siap Menguji Alur Keputusan NEXUS?
               </h2>
-              <p className="text-sm text-zinc-300 font-medium mt-1.5">
+              <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
                 Masuk ke dashboard interaktif untuk mencoba simulasi skenario,
                 impor CSV, dan persetujuan Direktur.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               {isLoggedIn ? (
                 <>
                   <Link
                     href="/dashboard"
-                    className="nb-btn nb-btn-invert bg-[#ffe500] text-[#09090b] px-5 py-3 text-sm"
+                    className="px-4 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors"
                   >
                     Buka Dashboard
-                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/approvals"
-                    className="nb-btn nb-btn-invert bg-white text-[#09090b] px-5 py-3 text-sm"
+                    className="px-4 py-2.5 rounded-md border border-[#334155] text-white text-sm font-medium hover:bg-[#1E293B] transition-colors"
                   >
                     Pusat Persetujuan
                   </Link>
@@ -800,10 +733,9 @@ export default function HomePage() {
               ) : (
                 <Link
                   href="/login"
-                  className="nb-btn nb-btn-invert bg-[#ffe500] text-[#09090b] px-6 py-3 text-sm"
+                  className="px-5 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors"
                 >
                   Masuk Sekarang
-                  <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
             </div>
@@ -811,10 +743,10 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t-[3px] border-[#09090b] bg-[#fffdf5]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 nb-mono text-xs font-bold text-[#09090b]">
-          <span>NEXUS — STRATEGIC DECISION INTELLIGENCE PLATFORM</span>
-          <span>NEXT.JS • TYPESCRIPT • TAILWIND CSS • NEON POSTGRESQL</span>
+      <footer className="border-t border-[#E2E8F0] bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#64748B]">
+          <span>NEXUS — Strategic Decision Intelligence Platform</span>
+          <span>Next.js • TypeScript • Tailwind CSS • Neon PostgreSQL</span>
         </div>
       </footer>
     </div>
